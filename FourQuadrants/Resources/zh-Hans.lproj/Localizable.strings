@@ -86,7 +86,7 @@
 /* Settings View */
 "settings_title" = "设置";
 "settings_app_section" = "应用设置";
-"settings_enable_notifications" = "启用通知";
+"settings_enable_notifications" = "实时活动";
 "settings_dark_mode" = "深色模式";
 "settings_dark_mode_auto" = "自动（跟随系统）";
 "settings_theme_mode" = "主题模式";

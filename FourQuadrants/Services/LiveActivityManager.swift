@@ -11,12 +11,8 @@ class LiveActivityManager {
     private var timer: Timer?
     private var modelContainer: ModelContainer?
     
-    // 缓存上一次的状态，用于判断是否需要更新
-    private var lastTaskId: String?
-    private var lastTaskName: String?
-    private var lastStartTime: Date?
-    private var lastEndTime: Date?
-    private var lastColorHex: String?
+    // 上一次提交给系统的状态，用于整份比较，决定是否需要 update
+    private var lastState: FourQuadrantsWidgetAttributes.ContentState?
     
     private init() {}
     
@@ -80,58 +76,55 @@ class LiveActivityManager {
             return
         }
         
-        // 1. 查询：今天、未完成、正在进行的任务
+        // 2. 查询：今天、未完成、正在进行的任务
         let now = Date()
         let activeTasks = fetchActiveTasks(context: context, now: now)
         
-        // 2. 没有当前任务：结束灵动岛
+        // 3. 没有当前任务：结束灵动岛
         guard !activeTasks.isEmpty else {
             endActivityIfNeeded()
             return
         }
         
-        // 3. 选择主任务（最先结束的优先）
+        // 4. 选择主任务（最先结束的优先）
         let selected = activeTasks.min { $0.endAt < $1.endAt }!
         let overlapCount = activeTasks.count - 1
         
-        // 4. 构建显示名称
-        var displayName = selected.title
-        if overlapCount > 0 {
-            displayName = "\(selected.title) +\(overlapCount)"
-        }
+        // 5. 下一个日程：今天、未完成、尚未开始的最早一个
+        let next = fetchNextTask(context: context, now: now)
         
         let newState = FourQuadrantsWidgetAttributes.ContentState(
             taskId: selected.id.uuidString,
-            taskName: displayName,
+            title: selected.title,
             startAt: selected.startAt,
             endAt: selected.endAt,
-            colorHex: selected.colorHex
+            colorHex: selected.colorHex,
+            overlapCount: overlapCount,
+            nextTitle: next?.title,
+            nextStartAt: next?.startAt
         )
         
-        // 5. 没有活动就启动，有活动就更新（仅变化时）
+        // 6. 没有活动就启动，有活动就更新（状态有变化时）
         if currentActivity == nil {
-            startActivity(state: newState, staleDate: selected.endAt.addingTimeInterval(600))
-        } else if lastTaskId != newState.taskId 
-                    || lastTaskName != newState.taskName
-                    || lastStartTime != newState.startAt
-                    || lastEndTime != newState.endAt
-                    || lastColorHex != newState.colorHex {
-            updateActivity(state: newState, staleDate: selected.endAt.addingTimeInterval(600))
+            startActivity(state: newState, staleDate: selected.endAt)
+        } else if newState != lastState {
+            updateActivity(state: newState, staleDate: selected.endAt)
         }
         
-        lastTaskId = newState.taskId
-        lastTaskName = newState.taskName
-        lastStartTime = newState.startAt
-        lastEndTime = newState.endAt
-        lastColorHex = newState.colorHex
+        lastState = newState
     }
     
     // MARK: - SwiftData 查询
     
-    private func fetchActiveTasks(context: ModelContext, now: Date) -> [DailyTask] {
+    private func todayBounds(for now: Date) -> (start: Date, end: Date) {
         let calendar = Calendar.current
-        let todayStart = calendar.startOfDay(for: now)
-        let todayEnd = calendar.date(byAdding: .day, value: 1, to: todayStart)!
+        let start = calendar.startOfDay(for: now)
+        let end = calendar.date(byAdding: .day, value: 1, to: start)!
+        return (start, end)
+    }
+    
+    private func fetchActiveTasks(context: ModelContext, now: Date) -> [DailyTask] {
+        let (todayStart, todayEnd) = todayBounds(for: now)
         
         let predicate = #Predicate<DailyTask> { task in
             task.startAt >= todayStart &&
@@ -152,6 +145,31 @@ class LiveActivityManager {
         }
     }
     
+    /// 今天、未完成、尚未开始的日程中最早的一个
+    private func fetchNextTask(context: ModelContext, now: Date) -> DailyTask? {
+        let (todayStart, todayEnd) = todayBounds(for: now)
+        
+        let predicate = #Predicate<DailyTask> { task in
+            task.startAt >= todayStart &&
+            task.startAt < todayEnd &&
+            task.completedAt == nil &&
+            task.startAt > now
+        }
+        
+        var descriptor = FetchDescriptor<DailyTask>(
+            predicate: predicate,
+            sortBy: [SortDescriptor(\.startAt)]
+        )
+        descriptor.fetchLimit = 1
+        
+        do {
+            return try context.fetch(descriptor).first
+        } catch {
+            print("❌ LiveActivityManager next-task fetch error: \(error)")
+            return nil
+        }
+    }
+    
     // MARK: - Activity 操作
     
     private func startActivity(state: FourQuadrantsWidgetAttributes.ContentState, staleDate: Date) {
@@ -164,7 +182,7 @@ class LiveActivityManager {
                 content: content,
                 pushType: nil
             )
-            print("✅ LiveActivity started: \(state.taskName)")
+            print("✅ LiveActivity started: \(state.title)")
         } catch {
             print("❌ Failed to start LiveActivity: \(error)")
         }
@@ -185,10 +203,6 @@ class LiveActivityManager {
         }
         
         currentActivity = nil
-        lastTaskId = nil
-        lastTaskName = nil
-        lastStartTime = nil
-        lastEndTime = nil
-        lastColorHex = nil
+        lastState = nil
     }
 }

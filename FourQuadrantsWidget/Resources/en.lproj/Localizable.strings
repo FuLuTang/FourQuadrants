@@ -25,3 +25,5 @@
 "widget_due_one_day_late" = "1 day late";
 "widget_due_days_late" = "%ld days late";
 "widget_complete_task" = "Mark complete";
+"live_activity_ended" = "Ended";
+"live_activity_next" = "Next: %@";

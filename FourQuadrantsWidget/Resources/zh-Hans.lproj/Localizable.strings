@@ -25,3 +25,5 @@
 "widget_due_one_day_late" = "逾期1天";
 "widget_due_days_late" = "逾期%ld天";
 "widget_complete_task" = "标记完成";
+"live_activity_ended" = "已结束";
+"live_activity_next" = "接下来：%@";

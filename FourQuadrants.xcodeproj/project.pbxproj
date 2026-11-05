@@ -28,6 +28,7 @@
 		A92600000000000000000079 /* DailyTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000089 /* DailyTask.swift */; };
 		A92600000000000000000080 /* TaskCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000090 /* TaskCategory.swift */; };
 		A92600000000000000000081 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000091 /* DesignSystem.swift */; };
+		A92600000000000000000092 /* FourQuadrants/Models/LiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000093 /* FourQuadrants/Models/LiveActivityAttributes.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -116,6 +117,7 @@
 		A92600000000000000000089 /* DailyTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Models/DailyTask.swift; sourceTree = SOURCE_ROOT; };
 		A92600000000000000000090 /* TaskCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Models/TaskCategory.swift; sourceTree = SOURCE_ROOT; };
 		A92600000000000000000091 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Views/Styles/DesignSystem.swift; sourceTree = SOURCE_ROOT; };
+		A92600000000000000000093 /* FourQuadrants/Models/LiveActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Models/LiveActivityAttributes.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -345,6 +347,7 @@
 				A92600000000000000000089 /* DailyTask.swift */,
 				A92600000000000000000090 /* TaskCategory.swift */,
 				A92600000000000000000091 /* DesignSystem.swift */,
+				A92600000000000000000093 /* FourQuadrants/Models/LiveActivityAttributes.swift */,
 				2A9656FC2F297C8300F5C0F7 /* Frameworks */,
 				2A9656AF2F2978E900F5C0F7 /* Products */,
 			);
@@ -769,6 +772,7 @@
 				A92600000000000000000079 /* DailyTask.swift in Sources */,
 				A92600000000000000000080 /* TaskCategory.swift in Sources */,
 				A92600000000000000000081 /* DesignSystem.swift in Sources */,
+				A92600000000000000000092 /* FourQuadrants/Models/LiveActivityAttributes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

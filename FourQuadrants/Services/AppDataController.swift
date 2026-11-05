@@ -68,6 +68,11 @@ final class AppDataController {
                 guard let task = try? context.fetch(descriptor).first else { return false }
                 return taskStore?.toggleTask(task) ?? false
             }
+            #if os(iOS)
+            taskStore.onDailyTasksChanged = { [context = container.mainContext] in
+                LiveActivityManager.shared.checkTask(context: context)
+            }
+            #endif
             state = .ready(AppDataSession(container: container, taskStore: taskStore))
         } catch let error as PersistenceError {
             state = .recoveryRequired(error)

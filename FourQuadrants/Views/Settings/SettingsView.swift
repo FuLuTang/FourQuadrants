@@ -75,10 +75,10 @@ struct SettingsView: View {
             Form {
                 // 应用设置区块
                 Section(header: Text("settings_app_section")) {
-                    // 通知开关
+                    // 实时活动开关
                     Toggle("settings_enable_notifications", isOn: $notificationsEnabled)
-                        .onChange(of: notificationsEnabled) { _, newValue in
-                            handleNotificationToggle(enabled: newValue)
+                        .onChange(of: notificationsEnabled) { _, _ in
+                            handleLiveActivityToggle()
                         }
                     
                     // 主题模式：自动 / 亮色 / 深色（三态按钮）
@@ -171,24 +171,9 @@ struct SettingsView: View {
         }
     }
     
-    // 处理通知开关变化
-    private func handleNotificationToggle(enabled: Bool) {
-        if enabled {
-            // 请求通知权限
-            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { granted, error in
-                if !granted {
-                    // 如果用户拒绝，需要引导用户去设置
-                    DispatchQueue.main.async {
-                        notificationsEnabled = false
-                    }
-                    print("⚠️ 通知权限被拒绝")
-                }
-            }
-        } else {
-            // 立即结束灵动岛
-            LiveActivityManager.shared.checkTask(context: modelContext)
-            print("ℹ️ 用户已关闭通知，灵动岛已停止")
-        }
+    // 实时活动开关
+    private func handleLiveActivityToggle() {
+        LiveActivityManager.shared.checkTask(context: modelContext)
     }
 }
 
