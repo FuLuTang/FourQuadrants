@@ -3,7 +3,7 @@ import SwiftData
 
 /// Opt-in in-memory fixtures for visual acceptance. Never configures SyncService.
 @MainActor
-enum MacPreviewData {
+enum PreviewData {
     static func populate(_ context: ModelContext) throws {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
@@ -44,6 +44,30 @@ enum MacPreviewData {
                 notes: "为这段时间保留专注的空间。", quadrantTask: block.4.map { tasks[$0] })
             context.insert(item)
         }
+        for item in relativeBlocks(now: Date(), today: today, calendar: calendar) {
+            context.insert(item)
+        }
         try context.save()
+    }
+
+    /// 相对当前时间的两条日程：一条正在进行，一条即将开始。
+    /// 临近零点时整体后移，保证开始时间不早于今天 0 点；即将开始的那条若跨入明天则不加入。
+    private static func relativeBlocks(now: Date, today: Date, calendar: Calendar) -> [DailyTask] {
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? today
+        let ongoingLead: TimeInterval = 20 * 60
+        let shift = max(0, today.timeIntervalSince(now.addingTimeInterval(-ongoingLead)))
+        let ongoingStart = now.addingTimeInterval(-ongoingLead + shift)
+        let upcomingStart = now.addingTimeInterval(60 * 60 + shift)
+        let upcomingEnd = upcomingStart.addingTimeInterval(45 * 60)
+
+        var items = [
+            DailyTask(title: "写周报", startAt: ongoingStart, duration: 60 * 60,
+                colorHex: "#5E8DCA", notes: "汇总本周进展与下周计划。")
+        ]
+        if upcomingEnd <= tomorrow {
+            items.append(DailyTask(title: "团队站会", startAt: upcomingStart, duration: 45 * 60,
+                colorHex: "#65A98D", notes: "同步进度与阻塞。"))
+        }
+        return items
     }
 }

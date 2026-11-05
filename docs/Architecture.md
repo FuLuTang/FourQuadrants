@@ -46,7 +46,7 @@ iOS 与 Mac 共用 `Resources/{en,zh-Hans}.lproj/Localizable.strings`。
 
 ## Mac 模块（`FourQuadrantsMac/`）
 
-- **App**：`FourQuadrantsMacApp`（主窗口、菜单栏、设置窗口）、`MacApplicationRuntime`（一个 `AppDataController` 会话、路由状态 `pendingRoute`、`fourquadrants://task/<uuid>` 链接、`--preview-data` 与 `--preview-stickies` 启动参数）、`MacCommands`（菜单命令）、`MacPreviewData`。
+- **App**：`FourQuadrantsMacApp`（主窗口、菜单栏、设置窗口）、`MacApplicationRuntime`（一个 `AppDataController` 会话、路由状态 `pendingRoute`、`fourquadrants://task/<uuid>` 链接、`--preview-data` 与 `--preview-stickies` 启动参数）、`MacCommands`（菜单命令）、`PreviewData`。
 - **Workspace**：`MacWorkspaceView` 与侧栏/工具栏/内容路由、四象限看板、任务列表与行、检查器、新建/编辑表单、`MacTaskDraft`（检查器与表单共用的草稿）、设置（外观、同步、关于）、同步状态与诊断、首次合并、数据恢复。
 - **Daily**：日程视图、时间轴布局与拖拽数学、日程表单、关联任务选择与关键词建议。
 - **Stickies**：ToDo便笺。`MacStickyCoordinator`（配置与对外接口）、`MacStickyConfigurationStore`（UserDefaults，防抖写入）、`MacStickyPanelController`（`NSPanel`）、`MacStickyViews` / `MacStickyMenu`。契约见 `FourQuadrantsMac/Stickies/IntegrationContract.md`。

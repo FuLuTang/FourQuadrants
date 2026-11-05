@@ -35,7 +35,7 @@ extension Notification.Name {
 @main
 struct FourQuadrantsApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var appData = AppDataController()
+    @State private var appData = FourQuadrantsApp.makeAppData()
 
     var body: some Scene {
         WindowGroup {
@@ -64,6 +64,17 @@ struct FourQuadrantsApp: App {
                 )
             }
         }
+    }
+
+    private static func makeAppData() -> AppDataController {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--preview-data") {
+            let container = try! PersistenceController.inMemoryContainer()
+            try! PreviewData.populate(container.mainContext)
+            return AppDataController(container: container, configureSync: false)
+        }
+        #endif
+        return AppDataController()
     }
 
     private func requestNotificationPermission() {

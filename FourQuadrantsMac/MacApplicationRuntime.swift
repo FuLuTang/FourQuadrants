@@ -33,7 +33,7 @@ final class MacApplicationRuntime {
         if isPreview {
             do {
                 let container = try PersistenceController.inMemoryContainer()
-                try MacPreviewData.populate(container.mainContext)
+                try PreviewData.populate(container.mainContext)
                 data = AppDataController(container: container, configureSync: false)
             } catch {
                 initializationError = error.localizedDescription
