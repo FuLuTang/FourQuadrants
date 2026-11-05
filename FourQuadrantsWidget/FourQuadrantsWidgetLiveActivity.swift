@@ -13,33 +13,30 @@ struct FourQuadrantsWidgetLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: FourQuadrantsWidgetAttributes.self) { context in
             LiveActivityLockScreenView(state: context.state, isStale: context.isStale)
-                .padding(16)
+                .padding(14)
                 .widgetURL(URL(string: "fourquadrants://today"))
         } dynamicIsland: { context in
             DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    LiveActivityTitleRow(state: context.state)
+                        .dynamicIsland(verticalPlacement: .belowIfTooWide)
+                        .padding(.leading, 8)
+                }
                 DynamicIslandExpandedRegion(.trailing) {
                     if context.isStale {
                         Text("live_activity_ended")
-                            .font(.caption)
+                            .font(.caption.weight(.medium))
                             .foregroundStyle(.secondary)
                     } else {
                         LiveActivityProgress(state: context.state)
                             .progressViewStyle(.circular)
-                            .frame(width: 28, height: 28)
+                            .frame(width: 32, height: 32)
                     }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack(spacing: 6) {
-                            Circle()
-                                .fill(context.state.tint)
-                                .frame(width: 10, height: 10)
-                            LiveActivityTitleRow(state: context.state)
-                        }
-                        ScheduleTimeline(state: context.state, isStale: context.isStale)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 4)
+                    ScheduleTimeline(state: context.state, isStale: context.isStale)
+                        .padding(.horizontal, 12)
+                        .padding(.top, 6)
                 }
             } compactLeading: {
                 Circle()
@@ -52,7 +49,7 @@ struct FourQuadrantsWidgetLiveActivity: Widget {
                 } else {
                     LiveActivityProgress(state: context.state)
                         .progressViewStyle(.circular)
-                        .frame(width: 20, height: 20)
+                        .frame(width: 24, height: 24)
                 }
             } minimal: {
                 LiveActivityProgress(state: context.state)
@@ -80,12 +77,15 @@ private struct LiveActivityLockScreenView: View {
     }
 }
 
-/// 标题（一行）+ 同时进行的其他日程数量标签。
+/// 颜色点 + 标题（一行）+ 同时进行的其他日程数量标签。
 private struct LiveActivityTitleRow: View {
     let state: FourQuadrantsWidgetAttributes.ContentState
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        HStack(alignment: .center, spacing: 6) {
+            Circle()
+                .fill(state.tint)
+                .frame(width: 8, height: 8)
             Text(state.title)
                 .font(.headline)
                 .lineLimit(1)
@@ -170,7 +170,7 @@ private struct ScheduleTimeline: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
-            .font(.caption2)
+            .font(.caption.weight(.medium))
             .foregroundStyle(.secondary)
         }
     }
