@@ -101,7 +101,9 @@ class LiveActivityManager {
             colorHex: selected.colorHex,
             overlapCount: overlapCount,
             nextTitle: next?.title,
-            nextStartAt: next?.startAt
+            nextStartAt: next?.startAt,
+            nextEndAt: next?.endAt,
+            nextColorHex: next?.colorHex
         )
         
         // 6. 没有活动就启动，有活动就更新（状态有变化时）

@@ -13,6 +13,8 @@ nonisolated struct FourQuadrantsWidgetAttributes: ActivityAttributes {
         var overlapCount: Int     // 同时进行的其他日程数
         var nextTitle: String?    // 下一个未开始日程
         var nextStartAt: Date?
+        var nextEndAt: Date?
+        var nextColorHex: String?
     }
 
     // 静态属性（留空，所有数据走 ContentState）

@@ -32,7 +32,7 @@ private struct DailyScheduleView: View {
                 .foregroundStyle(.secondary)
 
             if let current {
-                CurrentScheduleRow(item: current, referenceDate: entry.date, accented: accented)
+                CurrentScheduleRow(item: current, accented: accented)
             }
 
             if current == nil && upcoming.isEmpty {
@@ -55,7 +55,6 @@ private struct DailyScheduleView: View {
 
 private struct CurrentScheduleRow: View {
     let item: WidgetSnapshot.ScheduleItem
-    let referenceDate: Date
     let accented: Bool
 
     var body: some View {
@@ -72,9 +71,12 @@ private struct CurrentScheduleRow: View {
                 Text(item.startAt...item.endAt)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text(timerInterval: referenceDate...item.endAt, countsDown: true)
-                    .font(.caption.weight(.semibold))
-                    .monospacedDigit()
+                ProgressView(timerInterval: item.startAt...item.endAt, countsDown: false) {
+                    EmptyView()
+                } currentValueLabel: {
+                    EmptyView()
+                }
+                .tint(accented ? Color.primary : item.color)
             }
         }
     }
