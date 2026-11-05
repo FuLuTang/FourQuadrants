@@ -70,6 +70,7 @@ final class AppDataController {
             }
             #if os(iOS)
             taskStore.onDailyTasksChanged = { [context = container.mainContext] in
+                WidgetSnapshotService.write(context: context)
                 LiveActivityManager.shared.checkTask(context: context)
             }
             #endif
