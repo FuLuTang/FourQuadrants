@@ -1,0 +1,112 @@
+{
+  "localizations": {
+    "en-US": {
+      "subtitle": "No need to retype your tasks"
+    },
+    "en-GB": {
+      "subtitle": "No need to retype your tasks"
+    },
+    "en-AU": {
+      "subtitle": "No need to retype your tasks"
+    },
+    "en-CA": {
+      "subtitle": "No need to retype your tasks"
+    },
+    "fr-FR": {
+      "subtitle": "Sans ressaisie des tâches"
+    },
+    "fr-CA": {
+      "subtitle": "Sans ressaisie des tâches"
+    },
+    "de-DE": {
+      "subtitle": "Aufgaben ohne Neueingabe"
+    },
+    "it": {
+      "subtitle": "Niente da reinserire"
+    },
+    "es-ES": {
+      "subtitle": "Sin volver a escribir tareas"
+    },
+    "es-MX": {
+      "subtitle": "Sin volver a escribir tareas"
+    },
+    "pt-PT": {
+      "subtitle": "Sem voltar a escrever tarefas"
+    },
+    "pt-BR": {
+      "subtitle": "Sem redigitar tarefas"
+    },
+    "ko": {
+      "subtitle": "다시 입력하지 않아도 돼요"
+    },
+    "nl-NL": {
+      "subtitle": "Taken zonder opnieuw typen"
+    },
+    "ar-SA": {
+      "subtitle": "دون إعادة إدخال المهام"
+    },
+    "pl": {
+      "subtitle": "Bez ponownego wpisywania"
+    },
+    "ru": {
+      "subtitle": "Без повторного ввода"
+    },
+    "uk": {
+      "subtitle": "Без повторного введення"
+    },
+    "tr": {
+      "subtitle": "Görevleri yeniden yazma"
+    },
+    "he": {
+      "subtitle": "בלי להזין משימות מחדש"
+    },
+    "th": {
+      "subtitle": "ไม่ต้องป้อนงานซ้ำ"
+    },
+    "vi": {
+      "subtitle": "Không cần nhập lại"
+    },
+    "id": {
+      "subtitle": "Tanpa input ulang"
+    },
+    "ms": {
+      "subtitle": "Tanpa masukkan semula"
+    },
+    "hi": {
+      "subtitle": "काम दोबारा न लिखें"
+    },
+    "sv": {
+      "subtitle": "Slipp skriva om uppgifter"
+    },
+    "da": {
+      "subtitle": "Undgå at skrive opgaver igen"
+    },
+    "fi": {
+      "subtitle": "Ei tehtävien uudelleensyöttöä"
+    },
+    "no": {
+      "subtitle": "Slipp å skrive inn på nytt"
+    },
+    "el": {
+      "subtitle": "Χωρίς νέα καταχώριση εργασιών"
+    },
+    "cs": {
+      "subtitle": "Bez opakovaného zadávání úkolů"
+    },
+    "ro": {
+      "subtitle": "Fără să reintroduci sarcinile"
+    },
+    "hu": {
+      "subtitle": "Feladatok újragépelése nélkül"
+    },
+    "hr": {
+      "subtitle": "Bez ponovnog unosa zadataka"
+    },
+    "sk": {
+      "subtitle": "Bez opätovného zadávania úloh"
+    },
+    "ca": {
+      "subtitle": "Sense tornar a escriure-les"
+    }
+  }
+}
