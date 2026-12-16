@@ -38,7 +38,8 @@ struct DailyTaskLayout {
         for tasks: [DailyTask],
         hourHeight: CGFloat,
         visibleStart: Date,
-        visibleEnd: Date
+        visibleEnd: Date,
+        calendar: Calendar = .current
     ) -> [UUID: LayoutResult] {
         let clippedTasks = tasks.compactMap { task -> LayoutTask? in
             let startAt = max(task.startAt, visibleStart)
@@ -46,10 +47,10 @@ struct DailyTaskLayout {
             guard startAt < endAt else { return nil }
             return LayoutTask(id: task.id, startAt: startAt, endAt: endAt)
         }
-        return calculateLayout(for: clippedTasks, hourHeight: hourHeight)
+        return calculateLayout(for: clippedTasks, hourHeight: hourHeight, calendar: calendar)
     }
 
-    private static func calculateLayout(for tasks: [LayoutTask], hourHeight: CGFloat) -> [UUID: LayoutResult] {
+    private static func calculateLayout(for tasks: [LayoutTask], hourHeight: CGFloat, calendar: Calendar = .current) -> [UUID: LayoutResult] {
         guard !tasks.isEmpty else { return [:] }
         
         // 1. Sort by start time, then duration (longer first)
@@ -95,14 +96,14 @@ struct DailyTaskLayout {
         
         // 3. Layout each cluster
         for cluster in clusters {
-            let clusterResults = layoutCluster(cluster, hourHeight: hourHeight)
+            let clusterResults = layoutCluster(cluster, hourHeight: hourHeight, calendar: calendar)
             results.merge(clusterResults) { (_, new) in new }
         }
         
         return results
     }
     
-    private static func layoutCluster(_ tasks: [LayoutTask], hourHeight: CGFloat) -> [UUID: LayoutResult] {
+    private static func layoutCluster(_ tasks: [LayoutTask], hourHeight: CGFloat, calendar: Calendar) -> [UUID: LayoutResult] {
         // Standard "Left-to-Right" packing algorithm (columns)
         
         // Columns stores the end time of the last task in that column
@@ -135,7 +136,6 @@ struct DailyTaskLayout {
             guard let colIndex = taskColumns[task.id] else { continue }
             
             // Calculate Vertical Geometry
-            let calendar = Calendar.current
             let hour = CGFloat(calendar.component(.hour, from: task.startAt))
             let minute = CGFloat(calendar.component(.minute, from: task.startAt))
             let startY = ((hour * 60 + minute) / 60) * hourHeight + 10 // +10 padding top

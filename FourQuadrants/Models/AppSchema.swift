@@ -1,8 +1,6 @@
 import SwiftData
 
-/// First-release persistence baseline. No previous Four Quadrants schema has
-/// shipped, so development databases created by earlier prototypes are not a
-/// supported migration source.
+/// The iOS app imports pre-V1 tasks separately before starting sync.
 enum AppSchemaV1: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
 

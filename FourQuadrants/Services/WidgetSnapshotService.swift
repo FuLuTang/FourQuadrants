@@ -26,15 +26,26 @@ private struct WidgetSnapshotPayload: Codable {
         let tasks: [Task]
     }
 
+    struct ScheduleItem: Codable {
+        let id: String
+        let title: String
+        let startAt: Date
+        let endAt: Date
+        let colorHex: String
+    }
+
     let generatedAt: Date
     let openCount: Int
-    let focusTask: Task?
     let recommendedTasks: [Task]
     let quadrants: [Quadrant]
+    let dailyTasks: [ScheduleItem]
 }
 
 enum WidgetSnapshotService {
     private static let filename = "widget-snapshot.json"
+    private static let maxWidgetTasks = 8
+    private static let maxScheduleItems = 6
+    private static let defaultScheduleColorHex = "#5E81F4"
     private static let appGroup: String = {
         #if DEBUG
         "group.fulu.FourQuadrants.dev"
@@ -47,12 +58,13 @@ enum WidgetSnapshotService {
     static func write(context: ModelContext) {
         #if os(iOS)
         guard let directory = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup) else { return }
+        let now = Date.now
         let tasks = (try? context.fetch(FetchDescriptor<QuadrantTask>())) ?? []
         let openTasks = tasks.filter { !$0.isCompleted }
         let visibleTasks = tasks.filter { task in
-            !task.isCompleted || Date.now.timeIntervalSince(task.completedAt ?? .distantPast) <= TaskStore.completionVisibilityDuration
+            !task.isCompleted || now.timeIntervalSince(task.completedAt ?? .distantPast) <= TaskStore.completionVisibilityDuration
         }
-        let sorted = TaskOrdering.recommended(visibleTasks, limit: 5)
+        let sorted = TaskOrdering.recommended(visibleTasks, limit: maxWidgetTasks)
         let counts = Dictionary(grouping: openTasks, by: { $0.category }).mapValues(\.count)
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
@@ -79,22 +91,45 @@ enum WidgetSnapshotService {
             makeQuadrant(.urgentButNotImportant, title: "category_urgent_not_important", tasks: visibleTasks, counts: counts, transform: taskSnapshot),
             makeQuadrant(.notImportantAndNotUrgent, title: "category_not_important_not_urgent", tasks: visibleTasks, counts: counts, transform: taskSnapshot)
         ]
-        let recommendedTasks = sorted.map(taskSnapshot)
         let snapshot = WidgetSnapshotPayload(
-            generatedAt: .now,
+            generatedAt: now,
             openCount: openTasks.count,
-            focusTask: recommendedTasks.first,
-            recommendedTasks: recommendedTasks,
-            quadrants: quadrants
+            recommendedTasks: sorted.map(taskSnapshot),
+            quadrants: quadrants,
+            dailyTasks: todaySchedule(context: context, now: now)
         )
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         try? data.write(to: directory.appendingPathComponent(filename), options: .atomic)
-        WidgetCenter.shared.reloadTimelines(ofKind: "FourQuadrantsWidget")
+        WidgetCenter.shared.reloadAllTimelines()
         #endif
     }
 
     static func sortTasksForWidget(_ tasks: [QuadrantTask]) -> [QuadrantTask] {
         TaskOrdering.sorted(tasks, by: .intelligence)
+    }
+
+    /// Today's unfinished schedule items that have not ended yet, earliest first.
+    private static func todaySchedule(context: ModelContext, now: Date) -> [WidgetSnapshotPayload.ScheduleItem] {
+        guard let today = Calendar.current.dateInterval(of: .day, for: now) else { return [] }
+        let dayStart = today.start
+        let dayEnd = today.end
+        let descriptor = FetchDescriptor<DailyTask>(
+            predicate: #Predicate { $0.completedAt == nil && $0.startAt >= dayStart && $0.startAt < dayEnd },
+            sortBy: [SortDescriptor(\.startAt)]
+        )
+        let tasks = (try? context.fetch(descriptor)) ?? []
+        return tasks
+            .filter { $0.endAt > now }
+            .prefix(maxScheduleItems)
+            .map { task in
+                WidgetSnapshotPayload.ScheduleItem(
+                    id: task.id.uuidString,
+                    title: task.title,
+                    startAt: task.startAt,
+                    endAt: task.endAt,
+                    colorHex: task.colorHex ?? defaultScheduleColorHex
+                )
+            }
     }
 
     private static func makeQuadrant(
@@ -104,7 +139,7 @@ enum WidgetSnapshotService {
         counts: [TaskCategory: Int],
         transform: (QuadrantTask) -> WidgetSnapshotPayload.Task
     ) -> WidgetSnapshotPayload.Quadrant {
-        let categoryTasks = TaskOrdering.sorted(tasks.filter { quadrant(for: $0) == category }, by: .intelligence).prefix(5).map(transform)
+        let categoryTasks = TaskOrdering.sorted(tasks.filter { quadrant(for: $0) == category }, by: .intelligence).prefix(maxWidgetTasks).map(transform)
         return WidgetSnapshotPayload.Quadrant(
             key: category.rawValue,
             title: String(localized: String.LocalizationValue(title)),

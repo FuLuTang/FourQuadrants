@@ -61,6 +61,14 @@ final class AppDataController {
         WidgetTaskCompletionBridge.complete = nil
         do {
             let container = try persistence.makeContainer()
+            #if os(iOS)
+            do {
+                try LegacyTaskImport.runIfNeeded(into: container, group: persistence.appGroupIdentifier)
+            } catch {
+                state = .recoveryRequired(.legacyImportFailed)
+                return
+            }
+            #endif
             let taskStore = TaskStore(modelContext: container.mainContext)
             SyncService.shared.configure(modelContext: container.mainContext, taskStore: taskStore)
             WidgetTaskCompletionBridge.complete = { [weak taskStore, context = container.mainContext] id in
@@ -68,6 +76,12 @@ final class AppDataController {
                 guard let task = try? context.fetch(descriptor).first else { return false }
                 return taskStore?.toggleTask(task) ?? false
             }
+            #if os(iOS)
+            taskStore.onDailyTasksChanged = { [context = container.mainContext] in
+                WidgetSnapshotService.write(context: context)
+                LiveActivityManager.shared.checkTask(context: context)
+            }
+            #endif
             state = .ready(AppDataSession(container: container, taskStore: taskStore))
         } catch let error as PersistenceError {
             state = .recoveryRequired(error)

@@ -117,7 +117,8 @@ struct DailyTaskLayoutTests {
             for: [task],
             hourHeight: 60,
             visibleStart: nextDay,
-            visibleEnd: endOfNextDay
+            visibleEnd: endOfNextDay,
+            calendar: calendar
         )
 
         #expect(layout[task.id]?.startAt == nextDay)

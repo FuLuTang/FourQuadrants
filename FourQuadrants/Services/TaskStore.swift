@@ -19,6 +19,8 @@ final class TaskStore {
     var quadrantTaskMutationRecorder: ((QuadrantTaskMutation) throws -> Void)?
     /// Starts background delivery only after the local task and its outbox record are durable.
     var quadrantTaskMutationDidCommit: (() -> Void)?
+    /// 日程（DailyTask）保存成功后调用；小组件扩展也编译本文件，因此不能在这里直接依赖 iOS 专用服务。
+    var onDailyTasksChanged: (() -> Void)?
 
     init(modelContext: ModelContext, saveOperation: (() throws -> Void)? = nil) {
         self.modelContext = modelContext
@@ -102,7 +104,7 @@ final class TaskStore {
     func createDailyTask(title: String, startAt: Date, duration: TimeInterval, colorHex: String?, notes: String? = nil, quadrantTask: QuadrantTask? = nil) -> DailyTask? {
         let task = DailyTask(title: title, startAt: startAt, duration: duration, colorHex: colorHex, notes: notes, quadrantTask: quadrantTask)
         modelContext.insert(task)
-        return saveChanges() ? task : nil
+        return saveDailyChanges() ? task : nil
     }
 
     @discardableResult
@@ -114,7 +116,7 @@ final class TaskStore {
         task.notes = notes
         task.quadrantTask = quadrantTask
         task.updatedAt = Date()
-        return saveChanges()
+        return saveDailyChanges()
     }
 
     @discardableResult
@@ -122,7 +124,7 @@ final class TaskStore {
         task.startAt = startAt
         task.duration = duration
         task.updatedAt = Date()
-        return saveChanges()
+        return saveDailyChanges()
     }
 
     func previewDailyTaskLayout(_ task: DailyTask, startAt: Date, duration: TimeInterval) {
@@ -133,7 +135,7 @@ final class TaskStore {
     @discardableResult
     func commitDailyTaskLayout(_ task: DailyTask) -> Bool {
         task.updatedAt = Date()
-        return saveChanges()
+        return saveDailyChanges()
     }
 
     func restoreDailyTaskLayout(_ task: DailyTask, startAt: Date, duration: TimeInterval) {
@@ -145,13 +147,13 @@ final class TaskStore {
     func toggleDailyTask(_ task: DailyTask) -> Bool {
         task.isCompleted.toggle()
         task.updatedAt = Date()
-        return saveChanges()
+        return saveDailyChanges()
     }
 
     @discardableResult
     func removeDailyTask(_ task: DailyTask) -> Bool {
         modelContext.delete(task)
-        return saveChanges()
+        return saveDailyChanges()
     }
 
     @discardableResult
@@ -235,6 +237,12 @@ final class TaskStore {
             lastErrorMessage = "保存失败，请重试。"
             return false
         }
+    }
+
+    private func saveDailyChanges() -> Bool {
+        guard saveChanges() else { return false }
+        onDailyTasksChanged?()
+        return true
     }
 
     private func saveChanges() -> Bool {

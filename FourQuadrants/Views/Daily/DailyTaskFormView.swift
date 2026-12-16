@@ -29,6 +29,9 @@ struct DailyTaskFormView: View {
         self.onSave = onSave
     }
     
+    /// ＋ 按钮与拖拽新建会传入草稿任务，因此模式以 isNew 为准，而不是 task 是否为 nil。
+    private var isEditing: Bool { !isNew && task != nil }
+
     /// 保存时使用去掉首尾空白后的标题与备注，与 Mac 端规则一致。
     private var cleanTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var cleanNotes: String { notes.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -118,7 +121,7 @@ struct DailyTaskFormView: View {
                 }
                 
                 // 4. 删除按钮
-                if task != nil {
+                if isEditing {
                     Section {
                         Button(role: .destructive) {
                             showDeleteAlert = true
@@ -132,7 +135,7 @@ struct DailyTaskFormView: View {
                     }
                 }
             }
-            .navigationTitle(task == nil ? String(localized: "daily_new_task") : String(localized: "daily_edit_task"))
+            .navigationTitle(isEditing ? String(localized: "daily_edit_task") : String(localized: "daily_new_task"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -157,7 +160,7 @@ struct DailyTaskFormView: View {
             }
             .onAppear {
                 if let task = task {
-                    // 编辑模式：填充数据
+                    // 编辑已有日程，或沿用新建草稿的时间与内容
                     title = task.title
                     startAt = task.startAt
                     endAt = task.startAt.addingTimeInterval(task.duration)

@@ -65,11 +65,11 @@ struct MacSharedTaskTests {
 
     @Test func previewContainsEveryCoreVisualStateWithoutPersistentStore() throws {
         let container = try PersistenceController.inMemoryContainer()
-        try MacPreviewData.populate(container.mainContext)
+        try PreviewData.populate(container.mainContext)
         let tasks = try container.mainContext.fetch(FetchDescriptor<QuadrantTask>())
         let blocks = try container.mainContext.fetch(FetchDescriptor<DailyTask>())
-        #expect(tasks.count == 11)
-        #expect(blocks.count == 5)
+        #expect(tasks.count == 17)
+        #expect(blocks.count == 7)
         for category in [TaskCategory.importantAndUrgent, .importantButNotUrgent, .urgentButNotImportant, .notImportantAndNotUrgent, .completed] {
             #expect(tasks.contains { $0.category == category })
         }

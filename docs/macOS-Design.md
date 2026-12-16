@@ -6,7 +6,7 @@
 
 ## 模块所有权
 
-- `FourQuadrantsMacApp` / `MacApplicationRuntime` / `MacCommands` / `MacPreviewData`：一个应用数据会话、窗口生命周期、路由状态（显示任务、新建任务）、菜单命令、依赖注入。
+- `FourQuadrantsMacApp` / `MacApplicationRuntime` / `MacCommands` / `PreviewData`：一个应用数据会话、窗口生命周期、路由状态（显示任务、新建任务）、菜单命令、依赖注入。
 - `Workspace`：主窗口（`MacWorkspaceView`、侧栏、工具栏、内容路由）、四象限看板、任务列表与行、检查器、新建/编辑表单与共用草稿 `MacTaskDraft`、设置（外观、同步、关于）、同步状态与诊断、首次合并、数据恢复。
 - `Daily`：日程视图、时间轴（布局、拖拽数学、当前时间线）、日程表单、关联任务选择与关键词建议。
 - `Stickies`：ToDo便笺。协调器管配置与对外接口，`MacStickyConfigurationStore` 管 UserDefaults 存储，`MacStickyPanelController` 管 `NSPanel`，`MacStickyViews` / `MacStickyMenu` 管内容与菜单。详见 `FourQuadrantsMac/Stickies/IntegrationContract.md`。

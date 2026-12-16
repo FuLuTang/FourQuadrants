@@ -75,10 +75,10 @@ struct SettingsView: View {
             Form {
                 // 应用设置区块
                 Section(header: Text("settings_app_section")) {
-                    // 通知开关
+                    // 实时活动开关
                     Toggle("settings_enable_notifications", isOn: $notificationsEnabled)
-                        .onChange(of: notificationsEnabled) { _, newValue in
-                            handleNotificationToggle(enabled: newValue)
+                        .onChange(of: notificationsEnabled) { _, _ in
+                            handleLiveActivityToggle()
                         }
                     
                     // 主题模式：自动 / 亮色 / 深色（三态按钮）
@@ -171,24 +171,9 @@ struct SettingsView: View {
         }
     }
     
-    // 处理通知开关变化
-    private func handleNotificationToggle(enabled: Bool) {
-        if enabled {
-            // 请求通知权限
-            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { granted, error in
-                if !granted {
-                    // 如果用户拒绝，需要引导用户去设置
-                    DispatchQueue.main.async {
-                        notificationsEnabled = false
-                    }
-                    print("⚠️ 通知权限被拒绝")
-                }
-            }
-        } else {
-            // 立即结束灵动岛
-            LiveActivityManager.shared.checkTask(context: modelContext)
-            print("ℹ️ 用户已关闭通知，灵动岛已停止")
-        }
+    // 实时活动开关
+    private func handleLiveActivityToggle() {
+        LiveActivityManager.shared.checkTask(context: modelContext)
     }
 }
 
@@ -272,7 +257,7 @@ struct AboutDetailView: View {
             Section(header: Text("about_developer_title")) {
                 LabeledContent("about_design_dev", value: "FuLuTang")
                 LabeledContent("about_tech_stack", value: "SwiftUI + SwiftData")
-                LabeledContent("about_min_support", value: "iOS 17.0")
+                LabeledContent("about_min_support", value: "iOS " + (Bundle.main.object(forInfoDictionaryKey: "MinimumOSVersion") as? String ?? "26.0"))
             }
             
             // 反馈与支持
@@ -295,7 +280,7 @@ struct AboutDetailView: View {
                 
                 Button {
                     // 跳转到 App Store 评分页面
-                    if let url = URL(string: "https://apps.apple.com/app/idYOURAPPID?action=write-review") {
+                    if let url = URL(string: "https://apps.apple.com/app/id6758995394?action=write-review") {
                         openURL(url)
                     }
                 } label: {
@@ -357,7 +342,7 @@ struct FeatureRow: View {
     }
 }
 
-// 隐私政策占位视图
+// 隐私政策视图
 struct PrivacyPolicyView: View {
     var body: some View {
         ScrollView {
@@ -372,13 +357,25 @@ struct PrivacyPolicyView: View {
                     .font(.headline)
                 Text("privacy_data_storage_desc")
                 
-                Text("privacy_data_collection_title")
-                    .font(.headline)
-                Text("privacy_data_collection_desc")
-                
                 Text("privacy_third_party_title")
                     .font(.headline)
                 Text("privacy_third_party_desc")
+                if let url = URL(string: "https://privacy.microsoft.com/privacystatement") {
+                    Link("privacy_microsoft", destination: url)
+                }
+
+                Text("privacy_deletion_title")
+                    .font(.headline)
+                Text("privacy_deletion_desc")
+
+                Text("privacy_contact_title")
+                    .font(.headline)
+                Text("privacy_contact_desc")
+                if let url = URL(string: "mailto:tanghaochen0506@hotmail.com") {
+                    Link(destination: url) {
+                        Text(verbatim: "tanghaochen0506@hotmail.com")
+                    }
+                }
             }
             .padding()
         }
@@ -387,7 +384,7 @@ struct PrivacyPolicyView: View {
     }
 }
 
-// 服务条款占位视图
+// 服务条款视图
 struct TermsOfServiceView: View {
     var body: some View {
         ScrollView {
@@ -420,59 +417,67 @@ struct SyncSettingsView: View {
     @ObservedObject var syncService = SyncService.shared
     @State private var showsDisconnectConfirmation = false
 
+    private var isBusy: Bool { syncService.isSigningIn || syncService.isSyncing }
+
     var body: some View {
         Group {
             if syncService.isAuthenticated {
-                HStack {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("sync_connected")
+                HStack(spacing: 12) {
+                    SyncStateIcon(state: syncService.syncPresentationState, size: 36)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(syncService.syncPresentationState.localizedTitle)
+                            .font(.headline)
                         if let accountName = syncService.accountName {
                             Text(accountName)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let lastSync = syncService.lastSyncTime {
+                            Text(String(format: String(localized: "sync_status_last_sync_format"),
+                                        lastSync.formatted(date: .abbreviated, time: .shortened)))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    Spacer()
                 }
+                .accessibilityElement(children: .combine)
 
-                if let lastSync = syncService.lastSyncTime {
-                    Text("sync_last_time \(lastSync.formatted())")
+                if let error = syncService.errorMessage, !isBusy {
+                    Text(error)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else {
-                     Text("sync_never")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                
-                if syncService.isSyncing {
-                    HStack(spacing: 8) {
-                        ProgressView()
-                        Text("正在同步")
-                            .foregroundStyle(.secondary)
-                    }
+                        .foregroundStyle(.red)
+                        .textSelection(.enabled)
                 }
 
                 Toggle("自动同步", isOn: Binding(
                     get: { syncService.isSyncEnabled },
                     set: { syncService.setSyncEnabled($0) }
                 ))
-
-                Button {
-                    Task { await syncService.synchronize() }
-                } label: {
-                    Label("立即同步", systemImage: "arrow.clockwise")
-                }
-                .disabled(syncService.isSyncing || !syncService.isSyncEnabled)
+                .disabled(isBusy)
 
                 if syncService.hasDeferredInitialMerge {
-                    Button {
-                        syncService.resumeInitialMerge()
-                    } label: {
-                        Label("继续首次合并", systemImage: "arrow.triangle.merge")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("sync_pending_merge_detail")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Button {
+                            syncService.resumeInitialMerge()
+                        } label: {
+                            Label("sync_choose_tasks", systemImage: "checklist")
+                        }
+                        .disabled(isBusy || !syncService.isSyncEnabled)
                     }
+                } else if syncService.isSyncEnabled {
+                    Button {
+                        Task { await syncService.synchronize() }
+                    } label: {
+                        if syncService.errorMessage != nil && !isBusy {
+                            Label("sync_retry", systemImage: "arrow.clockwise")
+                        } else {
+                            Label("立即同步", systemImage: "arrow.clockwise")
+                        }
+                    }
+                    .disabled(isBusy)
                 }
 
                 Button(role: .destructive) {
@@ -480,7 +485,12 @@ struct SyncSettingsView: View {
                 } label: {
                     Label("sync_disconnect", systemImage: "person.crop.circle.badge.xmark")
                 }
+                .disabled(isBusy)
             } else {
+                Text("sync_first_connection")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+
                 Button {
                     Task {
                         await syncService.signIn()
@@ -496,7 +506,7 @@ struct SyncSettingsView: View {
                 if syncService.isSigningIn {
                     HStack(spacing: 8) {
                         ProgressView()
-                        Text("正在打开 Microsoft 登录页面")
+                        Text("正在打开 Microsoft 登录页面…")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -506,11 +516,12 @@ struct SyncSettingsView: View {
                     }
                     .font(.caption)
                 }
-            }
-            if let error = syncService.errorMessage {
-                Text(error)
-                    .font(.caption)
-                    .foregroundStyle(.red)
+                if let error = syncService.errorMessage, !syncService.isSigningIn {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .textSelection(.enabled)
+                }
             }
         }
         .sheet(isPresented: Binding(

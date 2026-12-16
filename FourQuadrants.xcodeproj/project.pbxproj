@@ -18,16 +18,17 @@
 		A92600000000000000000009 /* FourQuadrant项限.icon in Resources */ = {isa = PBXBuildFile; fileRef = 2AEFEE992F3C078B003F94BB /* FourQuadrant项限.icon */; };
 		A92600000000000000000018 /* FourQuadrants/Views/Styles/DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000019 /* FourQuadrants/Views/Styles/DesignSystem.swift */; };
 		A92600000000000000000070 /* FourQuadrants/Services/CompleteWidgetTaskIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000071 /* FourQuadrants/Services/CompleteWidgetTaskIntent.swift */; };
-		A92600000000000000000072 /* WidgetTaskActionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000082 /* WidgetTaskActionService.swift */; };
-		A92600000000000000000073 /* PersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000083 /* PersistenceController.swift */; };
-		A92600000000000000000074 /* TaskStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000084 /* TaskStore.swift */; };
-		A92600000000000000000075 /* WidgetSnapshotService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000085 /* WidgetSnapshotService.swift */; };
-		A92600000000000000000076 /* AppSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000086 /* AppSchema.swift */; };
-		A92600000000000000000077 /* MicrosoftTodoSyncModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000087 /* MicrosoftTodoSyncModels.swift */; };
-		A92600000000000000000078 /* QuadrantTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000088 /* QuadrantTask.swift */; };
-		A92600000000000000000079 /* DailyTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000089 /* DailyTask.swift */; };
-		A92600000000000000000080 /* TaskCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000090 /* TaskCategory.swift */; };
-		A92600000000000000000081 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000091 /* DesignSystem.swift */; };
+		A92600000000000000000072 /* FourQuadrants/Services/WidgetTaskActionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000082 /* FourQuadrants/Services/WidgetTaskActionService.swift */; };
+		A92600000000000000000073 /* FourQuadrants/Services/PersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000083 /* FourQuadrants/Services/PersistenceController.swift */; };
+		A92600000000000000000074 /* FourQuadrants/Services/TaskStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000084 /* FourQuadrants/Services/TaskStore.swift */; };
+		A92600000000000000000075 /* FourQuadrants/Services/WidgetSnapshotService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000085 /* FourQuadrants/Services/WidgetSnapshotService.swift */; };
+		A92600000000000000000076 /* FourQuadrants/Models/AppSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000086 /* FourQuadrants/Models/AppSchema.swift */; };
+		A92600000000000000000077 /* FourQuadrants/Models/MicrosoftTodoSyncModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000087 /* FourQuadrants/Models/MicrosoftTodoSyncModels.swift */; };
+		A92600000000000000000078 /* FourQuadrants/Models/QuadrantTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000088 /* FourQuadrants/Models/QuadrantTask.swift */; };
+		A92600000000000000000079 /* FourQuadrants/Models/DailyTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000089 /* FourQuadrants/Models/DailyTask.swift */; };
+		A92600000000000000000080 /* FourQuadrants/Models/TaskCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000090 /* FourQuadrants/Models/TaskCategory.swift */; };
+		A92600000000000000000081 /* FourQuadrants/Views/Styles/DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000091 /* FourQuadrants/Views/Styles/DesignSystem.swift */; };
+		A92600000000000000000092 /* FourQuadrants/Models/LiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92600000000000000000093 /* FourQuadrants/Models/LiveActivityAttributes.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -106,22 +107,27 @@
 		A92600000000000000000008 /* FourQuadrants/Views/Daily/DailyTaskLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Views/Daily/DailyTaskLayout.swift; sourceTree = SOURCE_ROOT; };
 		A92600000000000000000019 /* FourQuadrants/Views/Styles/DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Views/Styles/DesignSystem.swift; sourceTree = SOURCE_ROOT; };
 		A92600000000000000000071 /* FourQuadrants/Services/CompleteWidgetTaskIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Services/CompleteWidgetTaskIntent.swift; sourceTree = SOURCE_ROOT; };
-		A92600000000000000000082 /* WidgetTaskActionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Services/WidgetTaskActionService.swift; sourceTree = SOURCE_ROOT; };
-		A92600000000000000000083 /* PersistenceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Services/PersistenceController.swift; sourceTree = SOURCE_ROOT; };
-		A92600000000000000000084 /* TaskStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Services/TaskStore.swift; sourceTree = SOURCE_ROOT; };
-		A92600000000000000000085 /* WidgetSnapshotService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Services/WidgetSnapshotService.swift; sourceTree = SOURCE_ROOT; };
-		A92600000000000000000086 /* AppSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Models/AppSchema.swift; sourceTree = SOURCE_ROOT; };
-		A92600000000000000000087 /* MicrosoftTodoSyncModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Models/MicrosoftTodoSyncModels.swift; sourceTree = SOURCE_ROOT; };
-		A92600000000000000000088 /* QuadrantTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Models/QuadrantTask.swift; sourceTree = SOURCE_ROOT; };
-		A92600000000000000000089 /* DailyTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Models/DailyTask.swift; sourceTree = SOURCE_ROOT; };
-		A92600000000000000000090 /* TaskCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Models/TaskCategory.swift; sourceTree = SOURCE_ROOT; };
-		A92600000000000000000091 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Views/Styles/DesignSystem.swift; sourceTree = SOURCE_ROOT; };
+		A92600000000000000000082 /* FourQuadrants/Services/WidgetTaskActionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Services/WidgetTaskActionService.swift; sourceTree = SOURCE_ROOT; };
+		A92600000000000000000083 /* FourQuadrants/Services/PersistenceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Services/PersistenceController.swift; sourceTree = SOURCE_ROOT; };
+		A92600000000000000000084 /* FourQuadrants/Services/TaskStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Services/TaskStore.swift; sourceTree = SOURCE_ROOT; };
+		A92600000000000000000085 /* FourQuadrants/Services/WidgetSnapshotService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Services/WidgetSnapshotService.swift; sourceTree = SOURCE_ROOT; };
+		A92600000000000000000086 /* FourQuadrants/Models/AppSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Models/AppSchema.swift; sourceTree = SOURCE_ROOT; };
+		A92600000000000000000087 /* FourQuadrants/Models/MicrosoftTodoSyncModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Models/MicrosoftTodoSyncModels.swift; sourceTree = SOURCE_ROOT; };
+		A92600000000000000000088 /* FourQuadrants/Models/QuadrantTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Models/QuadrantTask.swift; sourceTree = SOURCE_ROOT; };
+		A92600000000000000000089 /* FourQuadrants/Models/DailyTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Models/DailyTask.swift; sourceTree = SOURCE_ROOT; };
+		A92600000000000000000090 /* FourQuadrants/Models/TaskCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Models/TaskCategory.swift; sourceTree = SOURCE_ROOT; };
+		A92600000000000000000091 /* FourQuadrants/Views/Styles/DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Views/Styles/DesignSystem.swift; sourceTree = SOURCE_ROOT; };
+		A92600000000000000000093 /* FourQuadrants/Models/LiveActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourQuadrants/Models/LiveActivityAttributes.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
 		2A9656D12F2978EC00F5C0F7 /* Exceptions for "FourQuadrants" folder in "FourQuadrants" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				AI_dev_context/AiProjectDetialMemory.md,
+				AI_dev_context/AiRules.md,
+				AI_dev_context/UserDevDoc.md,
+				"AI_dev_context/整体项目背景信息.md",
 				Info.plist,
 			);
 			target = 2A9656AD2F2978E900F5C0F7 /* FourQuadrants */;
@@ -335,16 +341,17 @@
 				A92600000000000000000008 /* FourQuadrants/Views/Daily/DailyTaskLayout.swift */,
 				A92600000000000000000019 /* FourQuadrants/Views/Styles/DesignSystem.swift */,
 				A92600000000000000000071 /* FourQuadrants/Services/CompleteWidgetTaskIntent.swift */,
-				A92600000000000000000082 /* WidgetTaskActionService.swift */,
-				A92600000000000000000083 /* PersistenceController.swift */,
-				A92600000000000000000084 /* TaskStore.swift */,
-				A92600000000000000000085 /* WidgetSnapshotService.swift */,
-				A92600000000000000000086 /* AppSchema.swift */,
-				A92600000000000000000087 /* MicrosoftTodoSyncModels.swift */,
-				A92600000000000000000088 /* QuadrantTask.swift */,
-				A92600000000000000000089 /* DailyTask.swift */,
-				A92600000000000000000090 /* TaskCategory.swift */,
-				A92600000000000000000091 /* DesignSystem.swift */,
+				A92600000000000000000082 /* FourQuadrants/Services/WidgetTaskActionService.swift */,
+				A92600000000000000000083 /* FourQuadrants/Services/PersistenceController.swift */,
+				A92600000000000000000084 /* FourQuadrants/Services/TaskStore.swift */,
+				A92600000000000000000085 /* FourQuadrants/Services/WidgetSnapshotService.swift */,
+				A92600000000000000000086 /* FourQuadrants/Models/AppSchema.swift */,
+				A92600000000000000000087 /* FourQuadrants/Models/MicrosoftTodoSyncModels.swift */,
+				A92600000000000000000088 /* FourQuadrants/Models/QuadrantTask.swift */,
+				A92600000000000000000089 /* FourQuadrants/Models/DailyTask.swift */,
+				A92600000000000000000090 /* FourQuadrants/Models/TaskCategory.swift */,
+				A92600000000000000000091 /* FourQuadrants/Views/Styles/DesignSystem.swift */,
+				A92600000000000000000093 /* FourQuadrants/Models/LiveActivityAttributes.swift */,
 				2A9656FC2F297C8300F5C0F7 /* Frameworks */,
 				2A9656AF2F2978E900F5C0F7 /* Products */,
 			);
@@ -759,16 +766,17 @@
 			buildActionMask = 2147483647;
 			files = (
 				A92600000000000000000070 /* FourQuadrants/Services/CompleteWidgetTaskIntent.swift in Sources */,
-				A92600000000000000000072 /* WidgetTaskActionService.swift in Sources */,
-				A92600000000000000000073 /* PersistenceController.swift in Sources */,
-				A92600000000000000000074 /* TaskStore.swift in Sources */,
-				A92600000000000000000075 /* WidgetSnapshotService.swift in Sources */,
-				A92600000000000000000076 /* AppSchema.swift in Sources */,
-				A92600000000000000000077 /* MicrosoftTodoSyncModels.swift in Sources */,
-				A92600000000000000000078 /* QuadrantTask.swift in Sources */,
-				A92600000000000000000079 /* DailyTask.swift in Sources */,
-				A92600000000000000000080 /* TaskCategory.swift in Sources */,
-				A92600000000000000000081 /* DesignSystem.swift in Sources */,
+				A92600000000000000000072 /* FourQuadrants/Services/WidgetTaskActionService.swift in Sources */,
+				A92600000000000000000073 /* FourQuadrants/Services/PersistenceController.swift in Sources */,
+				A92600000000000000000074 /* FourQuadrants/Services/TaskStore.swift in Sources */,
+				A92600000000000000000075 /* FourQuadrants/Services/WidgetSnapshotService.swift in Sources */,
+				A92600000000000000000076 /* FourQuadrants/Models/AppSchema.swift in Sources */,
+				A92600000000000000000077 /* FourQuadrants/Models/MicrosoftTodoSyncModels.swift in Sources */,
+				A92600000000000000000078 /* FourQuadrants/Models/QuadrantTask.swift in Sources */,
+				A92600000000000000000079 /* FourQuadrants/Models/DailyTask.swift in Sources */,
+				A92600000000000000000080 /* FourQuadrants/Models/TaskCategory.swift in Sources */,
+				A92600000000000000000081 /* FourQuadrants/Views/Styles/DesignSystem.swift in Sources */,
+				A92600000000000000000092 /* FourQuadrants/Models/LiveActivityAttributes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -856,6 +864,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 99C72SK45W;
 				ENABLE_PREVIEWS = YES;
+				EXCLUDED_SOURCE_FILE_NAMES = "*.md";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FourQuadrants/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "4Quadrants$(BUNDLE_ID_SUFFIX)";
@@ -871,7 +880,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.3.2;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.fulu.FourQuadrants$(BUNDLE_ID_SUFFIX)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -896,6 +905,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 99C72SK45W;
 				ENABLE_PREVIEWS = YES;
+				EXCLUDED_SOURCE_FILE_NAMES = "*.md";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FourQuadrants/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "4Quadrants$(BUNDLE_ID_SUFFIX)";
@@ -911,7 +921,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.3.2;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.fulu.FourQuadrants$(BUNDLE_ID_SUFFIX)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -960,7 +970,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 99C72SK45W;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -982,7 +992,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.3.2;
+				MARKETING_VERSION = 1.0.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -1029,7 +1039,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 99C72SK45W;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1045,7 +1055,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.3.2;
+				MARKETING_VERSION = 1.0.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;

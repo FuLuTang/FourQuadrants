@@ -9,16 +9,15 @@ struct SyncStatusControl: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isShowingDetails = false
 
-    init(syncService: SyncService = .shared) {
-        _syncService = ObservedObject(wrappedValue: syncService)
+    init(syncService: SyncService? = nil) {
+        _syncService = ObservedObject(wrappedValue: syncService ?? .shared)
     }
 
     var body: some View {
         Button {
             isShowingDetails = true
         } label: {
-            statusIcon
-                .frame(width: 40, height: 40)
+            SyncStateIcon(state: syncService.syncPresentationState, size: 40)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -38,62 +37,71 @@ struct SyncStatusControl: View {
         }
     }
 
-    @ViewBuilder
-    private var statusIcon: some View {
-        switch syncService.syncPresentationState {
-        case .connecting, .syncing:
-            ProgressView()
-                .controlSize(.small)
-                .tint(.accentColor)
-                .frame(width: 40, height: 40)
-                .background(
-                    Circle()
-                        .fill(Color(.secondarySystemBackground))
-                )
-                .accessibilityHidden(true)
-        case .succeeded:
-            Image(systemName: "checkmark")
-                .font(.headline.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(width: 40, height: 40)
-                .background(Circle().fill(Color.green))
-                .accessibilityHidden(true)
-        case .failed:
-            Image(systemName: "xmark")
-                .font(.headline.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(width: 40, height: 40)
-                .background(Circle().fill(Color.red))
-                .accessibilityHidden(true)
-        case .inactive:
-            Image(systemName: "arrow.triangle.2.circlepath")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: 40, height: 40)
-                .background(Circle().fill(Color(.secondarySystemBackground)))
-                .accessibilityHidden(true)
-        }
-    }
+    private var statusTitle: String { syncService.syncPresentationState.localizedTitle }
+    private var statusSummary: String { syncService.syncPresentationState.summary(isConnected: syncService.isAuthenticated) }
+}
 
-    private var statusTitle: String {
-        switch syncService.syncPresentationState {
+extension SyncPresentationState {
+    var localizedTitle: String {
+        switch self {
         case .connecting: return String(localized: "sync_status_connecting")
         case .syncing: return String(localized: "sync_status_syncing")
+        case .pendingInitialMerge: return String(localized: "sync_pending_merge")
+        case .notYetSynced: return String(localized: "sync_waiting_first")
         case .succeeded: return String(localized: "sync_status_succeeded")
         case .failed: return String(localized: "sync_status_failed")
         case .inactive: return String(localized: "sync_status_inactive")
         }
     }
 
-    private var statusSummary: String {
-        switch syncService.syncPresentationState {
+    fileprivate func summary(isConnected: Bool) -> String {
+        switch self {
         case .connecting: return String(localized: "sync_status_connecting_detail")
         case .syncing: return String(localized: "sync_status_syncing_detail")
+        case .pendingInitialMerge: return String(localized: "sync_pending_merge_detail")
+        case .notYetSynced: return String(localized: "sync_status_never_synced")
         case let .succeeded(lastSync):
             guard let lastSync else { return String(localized: "sync_status_never_synced") }
-            return lastSync.formatted(date: .abbreviated, time: .shortened)
+            return String(format: String(localized: "sync_status_last_sync_format"), lastSync.formatted(date: .abbreviated, time: .shortened))
         case let .failed(message): return message
-        case .inactive: return String(localized: "sync_status_inactive_detail")
+        case .inactive:
+            return isConnected ? String(localized: "自动同步已关闭。") : String(localized: "sync_status_inactive_detail")
+        }
+    }
+}
+
+struct SyncStateIcon: View {
+    let state: SyncPresentationState
+    let size: CGFloat
+
+    var body: some View {
+        Group {
+            switch state {
+            case .connecting, .syncing:
+                ProgressView().controlSize(.small).tint(.accentColor)
+            case .succeeded:
+                Image(systemName: "checkmark").foregroundStyle(.white)
+            case .failed:
+                Image(systemName: "xmark").foregroundStyle(.white)
+            case .pendingInitialMerge:
+                Image(systemName: "checklist").foregroundStyle(.orange)
+            case .notYetSynced:
+                Image(systemName: "clock").foregroundStyle(.secondary)
+            case .inactive:
+                Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(.secondary)
+            }
+        }
+        .font(.system(size: size * 0.45, weight: .bold))
+        .frame(width: size, height: size)
+        .background(Circle().fill(backgroundColor))
+        .accessibilityHidden(true)
+    }
+
+    private var backgroundColor: Color {
+        switch state {
+        case .succeeded: return .green
+        case .failed: return .red
+        default: return Color(.secondarySystemBackground)
         }
     }
 }
@@ -107,13 +115,13 @@ struct SyncStatusDetailsView: View {
             List {
                 Section {
                     HStack(spacing: 14) {
-                        statusIcon
-                            .frame(width: 42, height: 42)
+                        SyncStateIcon(state: syncService.syncPresentationState, size: 42)
 
                         VStack(alignment: .leading, spacing: 4) {
                             Text(statusTitle)
                                 .font(.headline)
                             Text(statusDescription)
+                                .textSelection(.enabled)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
@@ -140,16 +148,11 @@ struct SyncStatusDetailsView: View {
                     )
                 }
 
-                if case let .failed(message) = syncService.syncPresentationState {
-                    Section(String(localized: "sync_status_error_section")) {
-                        Label {
-                            Text(message)
-                                .textSelection(.enabled)
-                        } icon: {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.red)
-                        }
-                        .accessibilityElement(children: .combine)
+                Section {
+                    NavigationLink {
+                        SyncCenterSettingsView()
+                    } label: {
+                        Label("sync_manage", systemImage: "gearshape")
                     }
                 }
             }
@@ -163,57 +166,8 @@ struct SyncStatusDetailsView: View {
         }
     }
 
-    @ViewBuilder
-    private var statusIcon: some View {
-        switch syncService.syncPresentationState {
-        case .connecting, .syncing:
-            ProgressView()
-                .controlSize(.small)
-                .tint(.accentColor)
-                .frame(width: 42, height: 42)
-                .background(Circle().fill(Color(.secondarySystemBackground)))
-        case .succeeded:
-            Image(systemName: "checkmark")
-                .font(.title3.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(width: 42, height: 42)
-                .background(Circle().fill(Color.green))
-        case .failed:
-            Image(systemName: "xmark")
-                .font(.title3.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(width: 42, height: 42)
-                .background(Circle().fill(Color.red))
-        case .inactive:
-            Image(systemName: "arrow.triangle.2.circlepath")
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: 42, height: 42)
-                .background(Circle().fill(Color(.secondarySystemBackground)))
-        }
-    }
-
-    private var statusTitle: String {
-        switch syncService.syncPresentationState {
-        case .connecting: return String(localized: "sync_status_connecting")
-        case .syncing: return String(localized: "sync_status_syncing")
-        case .succeeded: return String(localized: "sync_status_succeeded")
-        case .failed: return String(localized: "sync_status_failed")
-        case .inactive: return String(localized: "sync_status_inactive")
-        }
-    }
-
-    private var statusDescription: String {
-        switch syncService.syncPresentationState {
-        case .connecting: return String(localized: "sync_status_connecting_detail")
-        case .syncing: return String(localized: "sync_status_syncing_detail")
-        case let .succeeded(lastSync):
-            guard let lastSync else { return String(localized: "sync_status_never_synced") }
-            return String(format: String(localized: "sync_status_last_sync_format"), lastSync.formatted(date: .abbreviated, time: .shortened))
-        case let .failed(message): return message
-        case .inactive: return String(localized: "sync_status_inactive_detail")
-        }
-    }
+    private var statusTitle: String { syncService.syncPresentationState.localizedTitle }
+    private var statusDescription: String { syncService.syncPresentationState.summary(isConnected: syncService.isAuthenticated) }
 
     private var lastSyncText: String {
         guard let lastSync = syncService.lastSyncTime else {

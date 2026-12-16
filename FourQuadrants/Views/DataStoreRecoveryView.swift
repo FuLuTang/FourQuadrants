@@ -14,10 +14,14 @@ struct DataStoreRecoveryView: View {
         } actions: {
             Button("重试", action: retry)
                 .buttonStyle(.borderedProminent)
-            Button("重置本地数据", role: .destructive) {
-                showsResetConfirmation = true
+            if error == .legacyImportFailed {
+                Link("privacy_contact_title", destination: URL(string: "mailto:tanghaochen0506@hotmail.com")!)
+            } else {
+                Button("重置本地数据", role: .destructive) {
+                    showsResetConfirmation = true
+                }
+                .buttonStyle(.bordered)
             }
-            .buttonStyle(.bordered)
         }
         .confirmationDialog("重置会永久删除此设备上的所有任务，且无法恢复。", isPresented: $showsResetConfirmation, titleVisibility: .visible) {
             Button("重置本地数据", role: .destructive, action: reset)

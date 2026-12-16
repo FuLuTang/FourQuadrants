@@ -1,0 +1,112 @@
+{
+  "localizations": {
+    "en-US": {
+      "name": "4Quadrants – Two-Way Task Sync"
+    },
+    "en-GB": {
+      "name": "4Quadrants – Two-Way Task Sync"
+    },
+    "en-AU": {
+      "name": "4Quadrants – Two-Way Task Sync"
+    },
+    "en-CA": {
+      "name": "4Quadrants – Two-Way Task Sync"
+    },
+    "fr-FR": {
+      "name": "4Quadrants – Synchro 2 sens"
+    },
+    "fr-CA": {
+      "name": "4Quadrants – Synchro 2 sens"
+    },
+    "de-DE": {
+      "name": "4Quadrants – Beidseitiger Sync"
+    },
+    "it": {
+      "name": "4Quadrants – Sync a due vie"
+    },
+    "es-ES": {
+      "name": "4Quadrants – Doble sincronía"
+    },
+    "es-MX": {
+      "name": "4Quadrants – Doble sincronía"
+    },
+    "pt-PT": {
+      "name": "4Quadrants – Duas vias"
+    },
+    "pt-BR": {
+      "name": "4Quadrants – Duas vias"
+    },
+    "ko": {
+      "name": "4Quadrants – 양방향 동기화"
+    },
+    "nl-NL": {
+      "name": "4Quadrants – Tweeweg-sync"
+    },
+    "ar-SA": {
+      "name": "4Quadrants – مزامنة ثنائية"
+    },
+    "pl": {
+      "name": "4Quadrants – Sync dwustronny"
+    },
+    "ru": {
+      "name": "4Quadrants – Двусторонний"
+    },
+    "uk": {
+      "name": "4Quadrants – Двостороння"
+    },
+    "tr": {
+      "name": "4Quadrants – İki yönlü senkron"
+    },
+    "he": {
+      "name": "4Quadrants – סנכרון דו־כיווני"
+    },
+    "th": {
+      "name": "4Quadrants – ซิงค์สองทาง"
+    },
+    "vi": {
+      "name": "4Quadrants – Đồng bộ hai chiều"
+    },
+    "id": {
+      "name": "4Quadrants – Sinkron dua arah"
+    },
+    "ms": {
+      "name": "4Quadrants – Segerak dua hala"
+    },
+    "hi": {
+      "name": "4Quadrants – दोतरफ़ा सिंक"
+    },
+    "sv": {
+      "name": "4Quadrants – Synk åt båda håll"
+    },
+    "da": {
+      "name": "4Quadrants – Synk begge veje"
+    },
+    "fi": {
+      "name": "4Quadrants – Kaksisuuntaisesti"
+    },
+    "no": {
+      "name": "4Quadrants – Synk begge veier"
+    },
+    "el": {
+      "name": "4Quadrants – Αμφίδρομα"
+    },
+    "cs": {
+      "name": "4Quadrants – Obousměrná sync"
+    },
+    "ro": {
+      "name": "4Quadrants – Sync în 2 sensuri"
+    },
+    "hu": {
+      "name": "4Quadrants – Kétirányú"
+    },
+    "hr": {
+      "name": "4Quadrants – Dvosmjerna sinkr."
+    },
+    "sk": {
+      "name": "4Quadrants – Obojsmerná sync"
+    },
+    "ca": {
+      "name": "4Quadrants – En dos sentits"
+    }
+  }
+}

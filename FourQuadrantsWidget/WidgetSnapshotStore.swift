@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-struct WidgetSnapshot: Codable {
+struct WidgetSnapshot: Decodable {
     struct Task: Codable, Identifiable {
         let id: String
         let title: String
@@ -13,6 +13,14 @@ struct WidgetSnapshot: Codable {
         var dueDate: Date? = nil
         var isCompleted: Bool? = nil
         var completedAt: Date? = nil
+
+        var isOpen: Bool { isCompleted != true }
+
+        /// Completed tasks stay visible for a short grace period so they can be undone.
+        func isVisible(at date: Date) -> Bool {
+            guard isCompleted == true, let completedAt else { return true }
+            return date.timeIntervalSince(completedAt) < TaskStore.completionVisibilityDuration
+        }
     }
 
     struct Quadrant: Codable, Identifiable {
@@ -26,22 +34,36 @@ struct WidgetSnapshot: Codable {
         var color: Color { Color(hex: colorHex) }
     }
 
-    let generatedAt: Date
-    let openCount: Int
-    let focusTask: Task?
-    let recommendedTasks: [Task]
-    let quadrants: [Quadrant]
+    struct ScheduleItem: Codable, Identifiable {
+        let id: String
+        let title: String
+        let startAt: Date
+        let endAt: Date
+        let colorHex: String
 
-    private enum CodingKeys: String, CodingKey {
-        case generatedAt, openCount, focusTask, recommendedTasks, quadrants
+        var color: Color { Color(hex: colorHex) }
+
+        func isCurrent(at date: Date) -> Bool {
+            startAt <= date && date < endAt
+        }
     }
 
-    init(generatedAt: Date, openCount: Int, focusTask: Task?, recommendedTasks: [Task], quadrants: [Quadrant]) {
+    let generatedAt: Date
+    let openCount: Int
+    let recommendedTasks: [Task]
+    let quadrants: [Quadrant]
+    let dailyTasks: [ScheduleItem]
+
+    private enum CodingKeys: String, CodingKey {
+        case generatedAt, openCount, focusTask, recommendedTasks, quadrants, dailyTasks
+    }
+
+    init(generatedAt: Date, openCount: Int, recommendedTasks: [Task], quadrants: [Quadrant], dailyTasks: [ScheduleItem]) {
         self.generatedAt = generatedAt
         self.openCount = openCount
-        self.recommendedTasks = recommendedTasks.isEmpty ? focusTask.map { [$0] } ?? [] : recommendedTasks
-        self.focusTask = self.recommendedTasks.first
+        self.recommendedTasks = recommendedTasks
         self.quadrants = quadrants
+        self.dailyTasks = dailyTasks
     }
 
     init(from decoder: Decoder) throws {
@@ -49,33 +71,27 @@ struct WidgetSnapshot: Codable {
         generatedAt = try container.decode(Date.self, forKey: .generatedAt)
         openCount = try container.decode(Int.self, forKey: .openCount)
         quadrants = try container.decode([Quadrant].self, forKey: .quadrants)
-
-        let legacyFocusTask = try container.decodeIfPresent(Task.self, forKey: .focusTask)
-        if let decodedRecommendedTasks = try container.decodeIfPresent([Task].self, forKey: .recommendedTasks) {
-            recommendedTasks = decodedRecommendedTasks
-            focusTask = decodedRecommendedTasks.first
+        dailyTasks = try container.decodeIfPresent([ScheduleItem].self, forKey: .dailyTasks) ?? []
+        if let tasks = try container.decodeIfPresent([Task].self, forKey: .recommendedTasks) {
+            recommendedTasks = tasks
         } else {
-            recommendedTasks = legacyFocusTask.map { [$0] } ?? []
-            focusTask = legacyFocusTask
+            // Snapshots from builds before smart recommendations stored a single focus task.
+            recommendedTasks = try container.decodeIfPresent(Task.self, forKey: .focusTask).map { [$0] } ?? []
         }
     }
 
-    func task(for id: String) -> Task? {
-        quadrants.flatMap(\.tasks).first { $0.id == id }
+    /// The schedule item in progress at `date`, preferring the one that ends first.
+    func currentSchedule(at date: Date) -> ScheduleItem? {
+        dailyTasks.filter { $0.isCurrent(at: date) }.min { $0.endAt < $1.endAt }
     }
 
-    func visibleTasks(_ tasks: [Task], at date: Date) -> [Task] {
-        tasks.filter { task in
-            guard task.isCompleted == true else { return true }
-            guard let completedAt = task.completedAt else { return true }
-            return date.timeIntervalSince(completedAt) < TaskStore.completionVisibilityDuration
-        }
+    func upcomingSchedule(at date: Date) -> [ScheduleItem] {
+        dailyTasks.filter { $0.startAt > date }
     }
 
     static let sample = WidgetSnapshot(
         generatedAt: .now,
         openCount: 5,
-        focusTask: Task(id: "sample-1", title: "Prepare project review", dueLabel: "Today", quadrant: "important_urgent", colorHex: "#FF334D", isOverdue: false, hasDueDate: true, dueDate: .now),
         recommendedTasks: [
             Task(id: "sample-1", title: "Prepare project review", dueLabel: "Today", quadrant: "important_urgent", colorHex: "#FF334D", isOverdue: false, hasDueDate: true, dueDate: .now),
             Task(id: "sample-2", title: "Send the proposal", dueLabel: "Yesterday", quadrant: "important_urgent", colorHex: "#FF334D", isOverdue: true, hasDueDate: true, dueDate: Calendar.current.date(byAdding: .day, value: -1, to: .now)),
@@ -97,6 +113,13 @@ struct WidgetSnapshot: Codable {
             Quadrant(key: "not_important_not_urgent", title: "Other", count: 1, colorHex: "#B3B3CC", tasks: [
                 Task(id: "sample-5", title: "Sort reading list", dueLabel: "No due date", quadrant: "not_important_not_urgent", colorHex: "#B3B3CC", isOverdue: false)
             ])
+        ],
+        dailyTasks: [
+            ScheduleItem(id: "schedule-1", title: "Team standup", startAt: Date.now.addingTimeInterval(-600), endAt: Date.now.addingTimeInterval(1200), colorHex: "#5E81F4"),
+            ScheduleItem(id: "schedule-2", title: "Lunch with Lin", startAt: Date.now.addingTimeInterval(7200), endAt: Date.now.addingTimeInterval(10800), colorHex: "#00E680"),
+            ScheduleItem(id: "schedule-3", title: "Write weekly report", startAt: Date.now.addingTimeInterval(14400), endAt: Date.now.addingTimeInterval(18000), colorHex: "#FF334D"),
+            ScheduleItem(id: "schedule-4", title: "Design review", startAt: Date.now.addingTimeInterval(21600), endAt: Date.now.addingTimeInterval(25200), colorHex: "#3380FF"),
+            ScheduleItem(id: "schedule-5", title: "Gym", startAt: Date.now.addingTimeInterval(28800), endAt: Date.now.addingTimeInterval(31500), colorHex: "#B3B3CC")
         ]
     )
 }

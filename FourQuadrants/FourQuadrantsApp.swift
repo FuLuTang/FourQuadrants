@@ -35,7 +35,7 @@ extension Notification.Name {
 @main
 struct FourQuadrantsApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var appData = AppDataController()
+    @State private var appData = FourQuadrantsApp.makeAppData()
 
     var body: some Scene {
         WindowGroup {
@@ -54,7 +54,6 @@ struct FourQuadrantsApp: App {
                     }
                     .task {
                         _ = AppLifecycleManager.shared.performUpdateIfNeeded()
-                        requestNotificationPermission()
                     }
             case .recoveryRequired(let error):
                 DataStoreRecoveryView(
@@ -66,7 +65,14 @@ struct FourQuadrantsApp: App {
         }
     }
 
-    private func requestNotificationPermission() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { _, _ in }
+    private static func makeAppData() -> AppDataController {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--preview-data") {
+            let container = try! PersistenceController.inMemoryContainer()
+            try! PreviewData.populate(container.mainContext)
+            return AppDataController(container: container, configureSync: false)
+        }
+        #endif
+        return AppDataController()
     }
 }

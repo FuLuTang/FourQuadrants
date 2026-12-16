@@ -10,31 +10,33 @@ enum WidgetTaskActionService {
         let store = TaskStore(modelContext: context)
         store.quadrantTaskMutationRecorder = { mutation in
             guard case let .upsert(id) = mutation else { return }
-            try enqueueLinkedTask(id, in: context)
+            let activeProfileID = UserDefaults(suiteName: PersistenceController.defaultAppGroupIdentifier)?
+                .string(forKey: "MicrosoftTodo.activeProfileID")
+            try enqueueLinkedTask(id, in: context, activeProfileID: activeProfileID)
         }
         let descriptor = FetchDescriptor<QuadrantTask>(predicate: #Predicate { $0.id == taskID })
         guard let task = try? context.fetch(descriptor).first else { return false }
         return store.toggleTask(task)
     }
 
-    private static func enqueueLinkedTask(_ taskID: UUID, in context: ModelContext) throws {
-        let links = try context.fetch(FetchDescriptor<MicrosoftTodoTaskLink>())
-        let taskLinks = links.filter { $0.localTaskIdentifier == taskID }
-        let profile: MicrosoftTodoSyncProfile
+    static func enqueueLinkedTask(_ taskID: UUID, in context: ModelContext, activeProfileID: String?) throws {
+        guard let rawID = activeProfileID,
+              let profileID = UUID(uuidString: rawID),
+              let profile = try context.fetch(FetchDescriptor<MicrosoftTodoSyncProfile>(
+                predicate: #Predicate { $0.id == profileID }
+              )).first, profile.hasCompletedInitialMerge else { return }
+        let taskLinks = try context.fetch(FetchDescriptor<MicrosoftTodoTaskLink>(
+            predicate: #Predicate { $0.localTaskIdentifier == taskID }
+        ))
+        guard taskLinks.allSatisfy({ $0.profileIdentifier == profileID }) else { return }
         let link: MicrosoftTodoTaskLink
         if let existingLink = taskLinks
             .filter({ $0.state != .localOnly && $0.state != .pendingLocalDeletion && $0.state != .remotelyDeleted })
             .sorted(by: { ($0.remoteTaskIdentifier != nil) && ($1.remoteTaskIdentifier == nil) })
-            .first,
-           let existingProfile = try context.fetch(FetchDescriptor<MicrosoftTodoSyncProfile>()).first(where: { $0.id == existingLink.profileIdentifier }) {
-            profile = existingProfile
+            .first {
             link = existingLink
         } else {
-            guard taskLinks.isEmpty else { return }
-            let eligibleProfiles = try context.fetch(FetchDescriptor<MicrosoftTodoSyncProfile>())
-                .filter { $0.isEnabled && $0.hasCompletedInitialMerge }
-            guard eligibleProfiles.count == 1, let onlyProfile = eligibleProfiles.first else { return }
-            profile = onlyProfile
+            guard taskLinks.isEmpty, profile.isEnabled else { return }
             link = MicrosoftTodoTaskLink(profileIdentifier: profile.id, localTaskIdentifier: taskID)
             context.insert(link)
         }
