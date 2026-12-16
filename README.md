@@ -63,8 +63,8 @@
 ## 🚀 快速开始
 
 ### 环境依赖
-- Xcode 16.0+
-- iOS 18.0+
+- Xcode 26.0+
+- iOS 26.0+
 
 ### 安装与运行
 1. 克隆仓库。
@@ -78,7 +78,7 @@
 
 本项目在开发过程中严格遵循特定的开发习惯，详情可见：
 - [AiRules.md](./FourQuadrants/AI_dev_context/AiRules.md)
-- [DevelopHabit.md](./FourQuadrants/AI_dev_context/DevelopHabit.md)
+- [测试说明](./docs/Testing.md)
 
 ---
 

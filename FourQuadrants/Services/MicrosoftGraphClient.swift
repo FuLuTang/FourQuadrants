@@ -7,9 +7,9 @@ nonisolated enum MicrosoftGraphError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidResponse: "Microsoft Graph 返回了无法识别的数据。"
-        case let .httpStatus(status, message): "Microsoft Graph 请求失败（\(status)）：\(message)"
-        case .throttled: "Microsoft 服务暂时繁忙，请稍后重试。"
+        case .invalidResponse: String(localized: "Microsoft Graph 返回了无法识别的数据。")
+        case let .httpStatus(status, _): String(format: String(localized: "graph_error_status"), status)
+        case .throttled: String(localized: "Microsoft 服务暂时繁忙，请稍后重试。")
         }
     }
 }

@@ -16,6 +16,8 @@ enum SyncPresentationState: Equatable {
     case inactive
     case connecting
     case syncing
+    case pendingInitialMerge
+    case notYetSynced
     case succeeded(lastSync: Date?)
     case failed(message: String)
 }
@@ -43,6 +45,14 @@ final class SyncService: ObservableObject {
     // older delta links are deliberately replaced by a fresh baseline pull.
     private static let taskDeltaQueryVersion = 3
     private static let automaticSyncDelay: Duration = .seconds(1)
+    private static let activeProfileKey = "MicrosoftTodo.activeProfileID"
+    private var profileDefaults: UserDefaults? {
+        #if os(iOS)
+        UserDefaults(suiteName: PersistenceController.defaultAppGroupIdentifier)
+        #else
+        .standard
+        #endif
+    }
 
     @Published private(set) var isSyncing = false
     @Published private(set) var isSigningIn = false
@@ -51,6 +61,7 @@ final class SyncService: ObservableObject {
     @Published var errorMessage: String?
     @Published private(set) var accountName: String?
     @Published private(set) var pendingInitialTasks: [QuadrantTask] = []
+    private(set) var pendingMergeProfileID: UUID?
     @Published private(set) var isPresentingInitialMerge = false
     @Published private(set) var syncDiagnosticReport: MicrosoftTodoSyncDiagnosticReport?
 
@@ -64,11 +75,28 @@ final class SyncService: ObservableObject {
     /// It is intentionally computed from the synchronizer's existing source of
     /// truth so displaying state cannot alter Graph or outbox behavior.
     var syncPresentationState: SyncPresentationState {
+        Self.presentationState(
+            isSigningIn: isSigningIn, isSyncing: isSyncing, errorMessage: errorMessage,
+            profile: isAuthenticated ? activeProfile : nil, lastSyncTime: lastSyncTime
+        )
+    }
+
+    static func presentationState(
+        isSigningIn: Bool, isSyncing: Bool, errorMessage: String?,
+        profile: MicrosoftTodoSyncProfile?, lastSyncTime: Date?
+    ) -> SyncPresentationState {
         if isSigningIn { return .connecting }
         if isSyncing { return .syncing }
         if let errorMessage { return .failed(message: errorMessage) }
-        if isAuthenticated, isSyncEnabled { return .succeeded(lastSync: lastSyncTime) }
-        return .inactive
+        guard let profile, profile.isEnabled else { return .inactive }
+        guard profile.hasCompletedInitialMerge else { return .pendingInitialMerge }
+        guard let lastSyncTime else { return .notYetSynced }
+        return .succeeded(lastSync: lastSyncTime)
+    }
+
+    static func canSynchronize(_ profile: MicrosoftTodoSyncProfile?) -> Bool {
+        guard let profile else { return false }
+        return profile.isEnabled && profile.hasCompletedInitialMerge
     }
 
     private var modelContext: ModelContext?
@@ -76,6 +104,7 @@ final class SyncService: ObservableObject {
     private let graph = MicrosoftGraphClient()
     private var application: MSALPublicClientApplication?
     private var currentAccount: MSALAccount?
+    private var activeProfile: MicrosoftTodoSyncProfile?
     private var signInAttemptID: UUID?
     private var scheduledSyncTask: Task<Void, Never>?
     private var retrySyncTask: Task<Void, Never>?
@@ -92,12 +121,12 @@ final class SyncService: ObservableObject {
     /// Runs normal synchronization; this method creates no probe task and writes
     /// no task data beyond ordinary user-initiated sync behavior.
     func runSyncDiagnostic() async {
-        guard !isSyncing, let profile = activeProfile, profile.isEnabled else { return }
+        guard !isSyncing, !isSigningIn, Self.canSynchronize(activeProfile) else { return }
         activeDiagnosticReport = MicrosoftTodoSyncDiagnosticReport(startedAt: Date())
         await synchronize()
         guard var report = activeDiagnosticReport else { return }
         report.finishedAt = Date()
-        report.succeeded = errorMessage == nil
+        report.succeeded = errorMessage == nil && (lastSyncTime.map { $0 >= report.startedAt } ?? false)
         report.errorSummary = errorMessage
         syncDiagnosticReport = report
         activeDiagnosticReport = nil
@@ -116,6 +145,7 @@ final class SyncService: ObservableObject {
     }
 
     func configure(modelContext: ModelContext, taskStore: TaskStore) {
+        clearSession()
         self.modelContext = modelContext
         self.taskStore = taskStore
         taskStore.quadrantTaskMutationRecorder = { [weak self] mutation in
@@ -134,33 +164,41 @@ final class SyncService: ObservableObject {
         repairSyncRecordsForActiveProfile()
         restorePendingInitialMerge()
         schedulePendingRetryIfNeeded()
-        refreshPublishedState()
+        if errorMessage == nil, Self.canSynchronize(activeProfile) {
+            scheduleAutomaticSync()
+        }
     }
 
     func signIn() async {
-        guard !isSigningIn else { return }
+        guard !isSigningIn, !isAuthenticated, !isSyncing else { return }
         let attemptID = UUID()
         signInAttemptID = attemptID
         isSigningIn = true
         errorMessage = nil
+        // A canceled or failed attempt can still leave an account in MSAL's cache.
+        // Only a fully prepared profile is eligible for automatic restoration.
+        profileDefaults?.set("", forKey: Self.activeProfileKey)
 
         do {
             let result = try await acquireInteractiveToken()
             guard signInAttemptID == attemptID else { return }
-            currentAccount = result.account
-            isAuthenticated = true
-            accountName = result.account.username
-            errorMessage = nil
-            try await prepareProfile(account: result.account, accessToken: result.accessToken)
+            let profile = try await prepareProfile(result, attemptID: attemptID)
+            guard signInAttemptID == attemptID else { return }
+            activeProfile = profile
             try prepareInitialMergeIfNeeded(present: true)
+            activate(account: result.account, profile: profile)
+            signInAttemptID = nil
+            isSigningIn = false
+            if Self.canSynchronize(profile) {
+                await synchronize(initialToken: result.accessToken)
+            }
         } catch {
             guard signInAttemptID == attemptID else { return }
+            clearSession()
+            let failure = error as NSError
+            if failure.domain == MSALErrorDomain, failure.code == MSALError.userCanceled.rawValue { return }
             errorMessage = userFacingError(error)
         }
-
-        guard signInAttemptID == attemptID else { return }
-        signInAttemptID = nil
-        isSigningIn = false
     }
 
     func cancelSignIn() {
@@ -168,16 +206,20 @@ final class SyncService: ObservableObject {
         signInAttemptID = nil
         isSigningIn = false
         _ = MSALPublicClientApplication.cancelCurrentWebAuthSession()
-        errorMessage = "连接已取消。请确认网络能打开 Microsoft 登录页后重试。"
+        errorMessage = nil
     }
 
-    func completeInitialMerge(includedLocalTaskIDs: Set<UUID>) async {
-        guard let profile = activeProfile else { return }
+    func completeInitialMerge(profileID: UUID?, includedLocalTaskIDs: Set<UUID>) async {
+        guard let profile = activeProfile, let context = modelContext,
+              profile.id == profileID, pendingMergeProfileID == profile.id,
+              !profile.hasCompletedInitialMerge else { return }
         do {
-            for task in pendingInitialTasks {
+            // Revalidate ownership in case another window or the widget changed a task.
+            let presentedIDs = Set(pendingInitialTasks.map(\.id))
+            for task in try Self.unlinkedTasks(in: context) where presentedIDs.contains(task.id) {
                 let state: MicrosoftTodoLinkState = includedLocalTaskIDs.contains(task.id) ? .pendingUpload : .localOnly
                 let link = MicrosoftTodoTaskLink(profileIdentifier: profile.id, localTaskIdentifier: task.id, state: state)
-                modelContext?.insert(link)
+                context.insert(link)
                 if state != .localOnly {
                     enqueueOperation(
                         kind: .create,
@@ -191,13 +233,19 @@ final class SyncService: ObservableObject {
             }
             profile.hasCompletedInitialMerge = true
             profile.updatedAt = Date()
-            try modelContext?.save()
-            pendingInitialTasks = []
-            isPresentingInitialMerge = false
+            try context.save()
+            clearInitialMerge()
             await synchronize()
         } catch {
+            context.rollback()
             errorMessage = userFacingError(error)
         }
+    }
+
+    private func clearInitialMerge() {
+        pendingMergeProfileID = nil
+        pendingInitialTasks = []
+        isPresentingInitialMerge = false
     }
 
     func cancelInitialMerge() {
@@ -207,48 +255,59 @@ final class SyncService: ObservableObject {
     func resumeInitialMerge() {
         do {
             try prepareInitialMergeIfNeeded(present: true)
+            if Self.canSynchronize(activeProfile) { scheduleAutomaticSync() }
         } catch {
             errorMessage = userFacingError(error)
         }
     }
 
     func setSyncEnabled(_ enabled: Bool) {
-        guard let profile = activeProfile else { return }
+        guard let profile = activeProfile, let modelContext else { return }
         objectWillChange.send()
         profile.isEnabled = enabled
         profile.updatedAt = Date()
-        saveContext()
-        if enabled { Task { await synchronize() } }
+        do {
+            try modelContext.save()
+            errorMessage = nil
+            if enabled { resumeInitialMerge() }
+            else { cancelScheduledSync() }
+        } catch {
+            modelContext.rollback()
+            errorMessage = userFacingError(error)
+        }
     }
 
     func synchronize() async {
-        guard let profile = activeProfile, profile.isEnabled else { return }
-        guard !isSyncing else {
-            requiresAnotherSync = true
-            return
-        }
+        await synchronize(initialToken: nil)
+    }
 
+    private func synchronize(initialToken: String?) async {
+        guard !isSigningIn, !isSyncing, isAuthenticated, let profile = activeProfile,
+              Self.canSynchronize(profile) else { return }
+        scheduledSyncTask?.cancel()
+        scheduledSyncTask = nil
         isSyncing = true
         defer { isSyncing = false }
 
         var didRetryAfterDeltaReset = false
         repeat {
             requiresAnotherSync = false
-            let shouldRetryAfterDeltaReset = await synchronize(profile: profile)
+            let shouldRetryAfterDeltaReset = await synchronize(profile: profile, initialToken: initialToken)
             if shouldRetryAfterDeltaReset, didRetryAfterDeltaReset {
-                errorMessage = "Microsoft To Do 同步游标重置后仍然失败，请稍后重试。"
+                errorMessage = String(localized: "Microsoft To Do 同步游标重置后仍然失败，请稍后重试。")
                 break
             }
             didRetryAfterDeltaReset = didRetryAfterDeltaReset || shouldRetryAfterDeltaReset
             requiresAnotherSync = requiresAnotherSync || shouldRetryAfterDeltaReset
-        } while requiresAnotherSync
+        } while requiresAnotherSync && profile.isEnabled && !Task.isCancelled
     }
 
-    private func synchronize(profile: MicrosoftTodoSyncProfile) async -> Bool {
+    private func synchronize(profile: MicrosoftTodoSyncProfile, initialToken: String?) async -> Bool {
         do {
-            try await performSynchronization(profile: profile)
+            try await performSynchronization(profile: profile, initialToken: initialToken)
             return false
         } catch is CancellationError {
+            errorMessage = String(localized: "sync_error_cancelled")
             return false
         } catch let error as MicrosoftGraphError {
             if requiresDeltaReset(error) {
@@ -260,64 +319,115 @@ final class SyncService: ObservableObject {
                 return false
             }
         } catch {
-            errorMessage = userFacingError(error)
+            let failure = error as NSError
+            if failure.domain == MSALErrorDomain, failure.code == MSALError.interactionRequired.rawValue {
+                // Silent retries cannot renew consent. Offer an interactive sign-in
+                // without losing the account's task links or queued changes.
+                profileDefaults?.set("", forKey: Self.activeProfileKey)
+                clearSession()
+                errorMessage = String(localized: "请在 Microsoft 登录窗口中完成授权。")
+            } else {
+                errorMessage = userFacingError(error)
+            }
             return false
         }
     }
 
-    private func performSynchronization(profile: MicrosoftTodoSyncProfile) async throws {
+    private func performSynchronization(profile: MicrosoftTodoSyncProfile, initialToken: String?) async throws {
         errorMessage = nil
         try repairSyncRecords(profile: profile)
         try repairStoredDueDateKeys()
         try modelContext?.save()
-        let token = try await acquireSilentToken()
+        let token: String
+        if let initialToken { token = initialToken }
+        else { token = try await acquireSilentToken() }
         try await pullRemoteChanges(profile: profile, token: token)
         try await pushLocalChanges(profile: profile, token: token)
-        profile.lastSuccessfulSyncAt = Date()
-        profile.updatedAt = Date()
-        try modelContext?.save()
-        lastSyncTime = profile.lastSuccessfulSyncAt
-        if let modelContext {
-            WidgetSnapshotService.write(context: modelContext)
+        guard let modelContext else { throw SyncError.notConfigured }
+        let previousSync = profile.lastSuccessfulSyncAt
+        let finishedAt = Date()
+        profile.lastSuccessfulSyncAt = finishedAt
+        profile.updatedAt = finishedAt
+        do {
+            try modelContext.save()
+        } catch {
+            profile.lastSuccessfulSyncAt = previousSync
+            throw error
         }
+        lastSyncTime = finishedAt
+        WidgetSnapshotService.write(context: modelContext)
     }
 
     func signOut() {
-        guard let application, let currentAccount else {
-            isAuthenticated = false
-            accountName = nil
+        guard !isSyncing else {
+            errorMessage = String(localized: "sync_error_busy")
             return
         }
         do {
-            try application.remove(currentAccount)
+            if let application, let currentAccount { try application.remove(currentAccount) }
         } catch {
             errorMessage = userFacingError(error)
             return
         }
-        self.currentAccount = nil
-        self.isAuthenticated = false
-        self.accountName = nil
+        profileDefaults?.set("", forKey: Self.activeProfileKey)
+        clearSession()
+        syncDiagnosticReport = nil
+        UserDefaults.standard.removeObject(forKey: "MicrosoftTodo.syncDiagnosticReport")
     }
 
-    private var activeProfile: MicrosoftTodoSyncProfile? {
-        guard let context = modelContext, let accountID = currentAccount?.identifier else { return nil }
-        let descriptor = FetchDescriptor<MicrosoftTodoSyncProfile>(predicate: #Predicate { $0.accountIdentifier == accountID })
-        return try? context.fetch(descriptor).first
+    private func cancelScheduledSync() {
+        scheduledSyncTask?.cancel()
+        scheduledSyncTask = nil
+        retrySyncTask?.cancel()
+        retrySyncTask = nil
+        requiresAnotherSync = false
     }
 
-    private func prepareProfile(account: MSALAccount, accessToken: String) async throws {
+    private func clearSession() {
+        cancelScheduledSync()
+        clearInitialMerge()
+        signInAttemptID = nil
+        isSigningIn = false
+        currentAccount = nil
+        activeProfile = nil
+        isAuthenticated = false
+        accountName = nil
+        lastSyncTime = nil
+        errorMessage = nil
+    }
+
+    private func activate(account: MSALAccount, profile: MicrosoftTodoSyncProfile) {
+        currentAccount = account
+        activeProfile = profile
+        profileDefaults?.set(profile.id.uuidString, forKey: Self.activeProfileKey)
+        accountName = account.username ?? profile.displayName
+        lastSyncTime = profile.lastSuccessfulSyncAt
+        isAuthenticated = true
+    }
+
+    private func prepareProfile(_ result: MSALResult, attemptID: UUID) async throws -> MicrosoftTodoSyncProfile {
         guard let context = modelContext else { throw SyncError.notConfigured }
-        if activeProfile != nil { return }
-        let defaultList = try await findDefaultList(token: accessToken)
-        let listID = defaultList.id
-        guard let accountIdentifier = account.identifier else { throw SyncError.authenticationFailed }
-        context.insert(MicrosoftTodoSyncProfile(
+        guard let accountIdentifier = result.account.identifier, !accountIdentifier.isEmpty,
+              !result.accessToken.isEmpty else { throw SyncError.authenticationFailed }
+        let descriptor = FetchDescriptor<MicrosoftTodoSyncProfile>(predicate: #Predicate {
+            $0.accountIdentifier == accountIdentifier
+        })
+        if let existing = try context.fetch(descriptor).first { return existing }
+        let defaultList = try await findDefaultList(token: result.accessToken)
+        guard signInAttemptID == attemptID else { throw CancellationError() }
+        let profile = MicrosoftTodoSyncProfile(
             accountIdentifier: accountIdentifier,
-            displayName: account.username ?? "Microsoft account",
-            defaultListIdentifier: listID
-        ))
-        try context.save()
-        refreshPublishedState()
+            displayName: result.account.username ?? "Microsoft account",
+            defaultListIdentifier: defaultList.id
+        )
+        context.insert(profile)
+        do {
+            try context.save()
+            return profile
+        } catch {
+            context.rollback()
+            throw error
+        }
     }
 
     private func findDefaultList(token: String) async throws -> MicrosoftTodoList {
@@ -325,14 +435,24 @@ final class SyncService: ObservableObject {
         repeat {
             let page = try await graph.listDeltaPage(url: nextURL, token: token)
             if let list = page.value.first(where: { $0.wellknownListName == "defaultList" }) { return list }
-            nextURL = page.nextLink.flatMap(URL.init(string:))
+            nextURL = try page.nextLink.map { try Self.checkedDeltaLink($0) }
         } while nextURL != nil
         throw SyncError.defaultListNotFound
     }
 
+    // Never infer deletions from a truncated full scan.
+    static func checkedDeltaLink(_ value: String?) throws -> URL {
+        guard let value, let url = URL(string: value),
+              url.scheme?.lowercased() == "https",
+              url.host?.lowercased() == "graph.microsoft.com",
+              url.user == nil, url.password == nil, url.port == nil || url.port == 443,
+              !url.path.isEmpty else { throw MicrosoftGraphError.invalidResponse }
+        return url
+    }
+
     private func pullRemoteChanges(profile: MicrosoftTodoSyncProfile, token: String) async throws {
         let needsDeltaQueryUpgrade = UserDefaults.standard.integer(forKey: deltaQueryVersionKey(for: profile)) < Self.taskDeltaQueryVersion
-        var nextURL = needsDeltaQueryUpgrade ? nil : profile.deltaLink.flatMap(URL.init(string:))
+        var nextURL = needsDeltaQueryUpgrade ? nil : try profile.deltaLink.map { try Self.checkedDeltaLink($0) }
         let isFullScan = nextURL == nil
         var seenRemoteTaskIDs: Set<String> = []
         var finalDeltaLink: String?
@@ -342,9 +462,10 @@ final class SyncService: ObservableObject {
             seenRemoteTaskIDs.formUnion(page.value.filter { $0.removed == nil }.map(\.id))
             try apply(page.value, profile: profile)
             try modelContext?.save()
-            nextURL = page.nextLink.flatMap(URL.init(string:))
-            finalDeltaLink = page.deltaLink ?? finalDeltaLink
+            nextURL = try page.nextLink.map { try Self.checkedDeltaLink($0) }
+            finalDeltaLink = page.deltaLink
         } while nextURL != nil
+        _ = try Self.checkedDeltaLink(finalDeltaLink)
         if isFullScan {
             try reconcileMissingRemoteTasks(profile: profile, seenRemoteTaskIDs: seenRemoteTaskIDs)
         }
@@ -368,6 +489,7 @@ final class SyncService: ObservableObject {
         }))
         for link in links {
             guard let remoteID = link.remoteTaskIdentifier, !seenRemoteTaskIDs.contains(remoteID) else { continue }
+            guard try !Self.hasForeignLink(taskID: link.localTaskIdentifier, profileID: profileID, in: context) else { continue }
             switch link.state {
             case .pendingUpload, .remoteCreated, .unknownCreateResult:
                 link.remoteTaskIdentifier = nil
@@ -398,14 +520,17 @@ final class SyncService: ObservableObject {
     private func apply(_ remoteTasks: [MicrosoftTodoTask], profile: MicrosoftTodoSyncProfile) throws {
         guard let context = modelContext else { throw SyncError.notConfigured }
         let profileIdentifier = profile.id
-        let links = try context.fetch(FetchDescriptor<MicrosoftTodoTaskLink>(predicate: #Predicate { $0.profileIdentifier == profileIdentifier }))
+        let allLinks = try context.fetch(FetchDescriptor<MicrosoftTodoTaskLink>())
+        let foreignIDs = Set(allLinks.filter { $0.profileIdentifier != profileIdentifier }.map(\.localTaskIdentifier))
+        let links = allLinks.filter { $0.profileIdentifier == profileIdentifier }
         // Duplicate links keep the one canonicalLink would select.
-        let linksByRemoteID = Dictionary(links.compactMap { link in
+        var linksByRemoteID = Dictionary(links.compactMap { link in
             link.remoteTaskIdentifier.map { ($0, link) }
         }, uniquingKeysWith: { linkSortOrder($1, $0) ? $1 : $0 })
         let linksByLocalID = Dictionary(links.map { ($0.localTaskIdentifier, $0) }, uniquingKeysWith: { linkSortOrder($1, $0) ? $1 : $0 })
         let localTasks = try context.fetch(FetchDescriptor<QuadrantTask>())
-        let localByID = Dictionary(localTasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var localByID = Dictionary(localTasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var reservedIDs = Set(localByID.keys).union(allLinks.map(\.localTaskIdentifier))
         let tombstones = try context.fetch(FetchDescriptor<MicrosoftTodoDeletionTombstone>(predicate: #Predicate { $0.profileIdentifier == profileIdentifier }))
         let deletedRemoteIDs = Set(tombstones.map(\.remoteTaskIdentifier))
         let operations = try context.fetch(FetchDescriptor<MicrosoftTodoSyncOperation>(predicate: #Predicate {
@@ -427,7 +552,14 @@ final class SyncService: ObservableObject {
         for remote in remoteTasks {
             recordDiagnosticObservation(remote)
             let metadataLocalID = remote.fourQuadrantsMetadata?.localTaskIdentifier.flatMap(UUID.init(uuidString:))
-            let link = linksByRemoteID[remote.id] ?? metadataLocalID.flatMap { linksByLocalID[$0] }
+            // Metadata alone cannot claim a local task. Only recover a pending
+            // create belonging to this account and without a known remote ID.
+            let link = linksByRemoteID[remote.id] ?? metadataLocalID.flatMap { id -> MicrosoftTodoTaskLink? in
+                guard let candidate = linksByLocalID[id], candidate.remoteTaskIdentifier == nil,
+                      candidate.state == .pendingUpload || candidate.state == .unknownCreateResult else { return nil }
+                return candidate
+            }
+            if let link, foreignIDs.contains(link.localTaskIdentifier) || link.state == .localOnly { continue }
             if remote.removed != nil {
                 guard let link else { continue }
                 if pendingLocalTaskIDs.contains(link.localTaskIdentifier), link.state != .pendingLocalDeletion { continue }
@@ -464,14 +596,11 @@ final class SyncService: ObservableObject {
                 activeDiagnosticReport?.updated += 1
                 updateRemoteShadow(link, from: remote, local: local, remoteModifiedAt: remoteModifiedAt)
             } else {
-                let task: QuadrantTask
-                if let metadataLocalID, let local = localByID[metadataLocalID] {
-                    task = local
-                    update(task, from: remote)
-                } else {
-                    task = makeLocalTask(from: remote)
-                    context.insert(task)
-                }
+                let localID = metadataLocalID.flatMap { reservedIDs.contains($0) ? nil : $0 } ?? UUID()
+                let task = makeLocalTask(from: remote, id: localID)
+                context.insert(task)
+                localByID[localID] = task
+                reservedIDs.insert(localID)
                 let newLink = MicrosoftTodoTaskLink(
                     profileIdentifier: profile.id,
                     localTaskIdentifier: task.id,
@@ -481,6 +610,7 @@ final class SyncService: ObservableObject {
                 newLink.remoteETag = remote.eTag
                 updateRemoteShadow(newLink, from: remote, local: task, remoteModifiedAt: remoteModifiedAt)
                 context.insert(newLink)
+                linksByRemoteID[remote.id] = newLink
                 activeDiagnosticReport?.imported += 1
             }
         }
@@ -495,6 +625,14 @@ final class SyncService: ObservableObject {
             .sorted { $0.createdAt < $1.createdAt }
 
         for operation in operations {
+            // Older versions could already have queued a second account's upload.
+            if try Self.hasForeignLink(taskID: operation.localTaskIdentifier, profileID: profile.id, in: context) {
+                operation.state = .permanentFailure
+                operation.nextAttemptAt = nil
+                operation.lastErrorMessage = String(localized: "此任务关联了多个 Microsoft 账户，已停止同步该任务。")
+                try context.save()
+                continue
+            }
             do {
                 try await deliver(operation, profile: profile, token: token)
                 try context.save()
@@ -509,6 +647,9 @@ final class SyncService: ObservableObject {
         let remainingOperations = try context.fetch(FetchDescriptor<MicrosoftTodoSyncOperation>(predicate: #Predicate {
             $0.profileIdentifier == profileIdentifier
         }))
+        if let blocked = remainingOperations.first(where: { $0.state == .permanentFailure }) {
+            throw SyncError.blockedOperation(blocked.lastErrorMessage ?? String(localized: "同步遇到问题"))
+        }
         if !remainingOperations.isEmpty {
             throw SyncError.pendingOperationsFailed(remainingOperations.count)
         }
@@ -519,6 +660,7 @@ final class SyncService: ObservableObject {
 
         switch mutation {
         case let .upsert(taskID):
+            guard try !Self.hasForeignLink(taskID: taskID, profileID: profile.id, in: context) else { return }
             let link = try canonicalLink(profileID: profile.id, localTaskID: taskID, in: context)
             guard profile.hasCompletedInitialMerge || link != nil else { return }
             guard link?.state != .localOnly else { return }
@@ -572,8 +714,11 @@ final class SyncService: ObservableObject {
     }
 
     private func scheduleAutomaticSync() {
-        retrySyncTask?.cancel()
-        retrySyncTask = nil
+        guard Self.canSynchronize(activeProfile) else { return }
+        if isSyncing {
+            requiresAnotherSync = true
+            return
+        }
         guard scheduledSyncTask == nil else { return }
         scheduledSyncTask = Task { @MainActor [weak self] in
             do {
@@ -583,6 +728,7 @@ final class SyncService: ObservableObject {
             } catch {
                 return
             }
+            guard !Task.isCancelled else { return }
             self?.scheduledSyncTask = nil
             await self?.synchronize()
         }
@@ -902,7 +1048,7 @@ final class SyncService: ObservableObject {
             }) {
                 return match
             }
-            nextURL = page.nextLink.flatMap(URL.init(string:))
+            nextURL = try page.nextLink.map { try Self.checkedDeltaLink($0) }
         } while nextURL != nil
         return nil
     }
@@ -1057,26 +1203,30 @@ final class SyncService: ObservableObject {
     }
 
     private func prepareInitialMergeIfNeeded(present: Bool) throws {
-        guard let profile = activeProfile, !profile.hasCompletedInitialMerge else {
-            pendingInitialTasks = []
-            isPresentingInitialMerge = false
-            return
-        }
-        pendingInitialTasks = try localTasksWithoutLink()
-        if pendingInitialTasks.isEmpty {
+        clearInitialMerge()
+        guard let profile = activeProfile, !profile.hasCompletedInitialMerge else { return }
+        guard let context = modelContext else { throw SyncError.notConfigured }
+        let tasks = try Self.unlinkedTasks(in: context)
+        if tasks.isEmpty {
             profile.hasCompletedInitialMerge = true
             profile.updatedAt = Date()
-            try modelContext?.save()
-            isPresentingInitialMerge = false
-        } else if present {
-            isPresentingInitialMerge = true
+            do {
+                try context.save()
+            } catch {
+                context.rollback()
+                throw error
+            }
+        } else {
+            pendingMergeProfileID = profile.id
+            pendingInitialTasks = tasks
+            isPresentingInitialMerge = present
         }
     }
 
     private func schedulePendingRetryIfNeeded() {
         retrySyncTask?.cancel()
         retrySyncTask = nil
-        guard let context = modelContext, let profile = activeProfile, profile.isEnabled else { return }
+        guard let context = modelContext, let profile = activeProfile, Self.canSynchronize(profile) else { return }
         let profileID = profile.id
         let operations = (try? context.fetch(FetchDescriptor<MicrosoftTodoSyncOperation>(predicate: #Predicate {
             $0.profileIdentifier == profileID
@@ -1092,7 +1242,12 @@ final class SyncService: ObservableObject {
             } catch {
                 return
             }
+            guard !Task.isCancelled else { return }
             self?.retrySyncTask = nil
+            if self?.isSyncing == true {
+                self?.requiresAnotherSync = true
+                return
+            }
             await self?.synchronize()
         }
     }
@@ -1171,12 +1326,19 @@ final class SyncService: ObservableObject {
         }
     }
 
-    private func localTasksWithoutLink() throws -> [QuadrantTask] {
-        guard let context = modelContext, let profile = activeProfile else { return [] }
-        let profileIdentifier = profile.id
-        let links = try context.fetch(FetchDescriptor<MicrosoftTodoTaskLink>(predicate: #Predicate { $0.profileIdentifier == profileIdentifier }))
+    static func unlinkedTasks(in context: ModelContext) throws -> [QuadrantTask] {
+        // A local-only decision must survive account changes too.
+        let links = try context.fetch(FetchDescriptor<MicrosoftTodoTaskLink>())
         let linkedIDs = Set(links.map(\.localTaskIdentifier))
         return try context.fetch(FetchDescriptor<QuadrantTask>()).filter { !linkedIDs.contains($0.id) }
+    }
+
+    static func hasForeignLink(taskID: UUID, profileID: UUID, in context: ModelContext) throws -> Bool {
+        var descriptor = FetchDescriptor<MicrosoftTodoTaskLink>(predicate: #Predicate {
+            $0.localTaskIdentifier == taskID && $0.profileIdentifier != profileID
+        })
+        descriptor.fetchLimit = 1
+        return try !context.fetch(descriptor).isEmpty
     }
 
     private func localTask(id: UUID) throws -> QuadrantTask? {
@@ -1214,11 +1376,11 @@ final class SyncService: ObservableObject {
         return !remoteChangedSinceLastSync || localUpdatedAt >= remoteModifiedAt
     }
 
-    private func makeLocalTask(from remote: MicrosoftTodoTask) -> QuadrantTask {
+    private func makeLocalTask(from remote: MicrosoftTodoTask, id: UUID) -> QuadrantTask {
         let modifiedAt = parseDate(remote.lastModifiedDateTime) ?? Date()
         let metadata = remote.fourQuadrantsMetadata
         let task = QuadrantTask(
-            id: metadata.flatMap { UUID(uuidString: $0.localTaskIdentifier ?? "") } ?? UUID(),
+            id: id,
             title: remote.title ?? "",
             notes: remote.body?.content,
             createdAt: parseDate(remote.createdDateTime) ?? modifiedAt,
@@ -1437,13 +1599,39 @@ final class SyncService: ObservableObject {
         "MicrosoftTodo.taskDeltaQueryVersion.\(profile.id.uuidString)"
     }
 
+    static func restorableAccountIdentifier(
+        savedProfileID: String?, profiles: [MicrosoftTodoSyncProfile], cachedAccountIDs: Set<String>
+    ) -> String? {
+        // Legacy installations did not save a selection. An explicit sign-out
+        // stores an empty string so another cached identity cannot take over.
+        let candidates = profiles.filter { profile in
+            !profile.accountIdentifier.isEmpty && cachedAccountIDs.contains(profile.accountIdentifier) &&
+            (savedProfileID == nil || savedProfileID == profile.id.uuidString)
+        }
+        guard candidates.count == 1 else { return nil }
+        return candidates.first?.accountIdentifier
+    }
+
     private func restoreCachedAccount() {
+        guard let modelContext else { return }
+        let savedProfileID = profileDefaults?.string(forKey: Self.activeProfileKey)
+        guard savedProfileID != "" else { return }
         do {
+            let profiles = try modelContext.fetch(FetchDescriptor<MicrosoftTodoSyncProfile>())
+            guard !profiles.isEmpty else { return }
             let app = try makeApplication()
             let accounts = try app.allAccounts()
-            currentAccount = accounts.first
-            isAuthenticated = currentAccount != nil
-            accountName = currentAccount?.username
+            guard let identifier = Self.restorableAccountIdentifier(
+                savedProfileID: savedProfileID, profiles: profiles,
+                cachedAccountIDs: Set(accounts.compactMap(\.identifier))
+            ), let account = accounts.first(where: { $0.identifier == identifier }),
+            let profile = profiles.first(where: {
+                $0.accountIdentifier == identifier && (savedProfileID == nil || $0.id.uuidString == savedProfileID)
+            }) else {
+                profileDefaults?.set("", forKey: Self.activeProfileKey)
+                return
+            }
+            activate(account: account, profile: profile)
         } catch {
             errorMessage = userFacingError(error)
         }
@@ -1475,6 +1663,9 @@ final class SyncService: ObservableObject {
                 else if let result { continuation.resume(returning: result) }
                 else { continuation.resume(throwing: SyncError.authenticationFailed) }
             }
+        }
+        guard result.account.identifier == account.identifier, !result.accessToken.isEmpty else {
+            throw SyncError.authenticationFailed
         }
         return result.accessToken
     }
@@ -1585,10 +1776,6 @@ final class SyncService: ObservableObject {
         context.delete(link)
     }
 
-    private func refreshPublishedState() {
-        lastSyncTime = activeProfile?.lastSuccessfulSyncAt
-    }
-
     private func saveContext() {
         do { try modelContext?.save() }
         catch { errorMessage = userFacingError(error) }
@@ -1596,21 +1783,21 @@ final class SyncService: ObservableObject {
 
     private func userFacingError(_ error: Error) -> String {
         if let graphError = error as? MicrosoftGraphError {
-            return graphError.errorDescription ?? "Microsoft Graph 请求失败。"
+            return graphError.errorDescription ?? String(localized: "Microsoft Graph 请求失败。")
         }
         if containsOfflineError(error) {
-            return "无法连接 Microsoft 登录服务。请用 Safari 打开 login.microsoftonline.com，确认当前 Wi-Fi、蜂窝数据或 VPN 没有拦截该网站后重试。"
+            return String(localized: "网络暂时不可用。")
         }
         let nsError = error as NSError
         if nsError.domain == MSALErrorDomain {
-            return "Microsoft 登录令牌失败（\(nsError.code)）：\(nsError.localizedDescription)"
+            return String(format: String(localized: "ms_login_failure"), nsError.code)
         }
         if let localizedError = error as? LocalizedError,
            let description = localizedError.errorDescription,
            !description.isEmpty {
             return description
         }
-        return "Microsoft To Do 同步失败（\(nsError.domain) \(nsError.code)）：\(nsError.localizedDescription)"
+        return String(format: String(localized: "ms_sync_failure"), nsError.code)
     }
 
     private func containsOfflineError(_ error: Error) -> Bool {
@@ -1627,14 +1814,16 @@ final class SyncService: ObservableObject {
     private enum SyncError: LocalizedError {
         case notConfigured, notAuthenticated, defaultListNotFound, authenticationFailed, presentationUnavailable
         case pendingOperationsFailed(Int)
+        case blockedOperation(String)
         var errorDescription: String? {
             switch self {
-            case .notConfigured: "同步服务尚未准备好。"
-            case .notAuthenticated: "请先连接 Microsoft 帐户。"
-            case .defaultListNotFound: "未找到 Microsoft To Do 的默认 Tasks 清单。"
-            case .authenticationFailed: "Microsoft 登录没有返回有效令牌。"
-            case .presentationUnavailable: "当前无法打开 Microsoft 登录页面。"
-            case let .pendingOperationsFailed(count): "有 \(count) 个 Microsoft To Do 变更尚未送达，系统会自动重试。"
+            case .notConfigured: String(localized: "同步服务尚未准备好。")
+            case .notAuthenticated: String(localized: "请先连接 Microsoft 帐户。")
+            case .defaultListNotFound: String(localized: "未找到 Microsoft To Do 的默认 Tasks 清单。")
+            case .authenticationFailed: String(localized: "Microsoft 登录没有返回有效令牌。")
+            case .presentationUnavailable: String(localized: "当前无法打开 Microsoft 登录页面。")
+            case let .blockedOperation(message): message
+            case let .pendingOperationsFailed(count): String(format: String(localized: "ms_sync_retry_count"), count)
             }
         }
     }

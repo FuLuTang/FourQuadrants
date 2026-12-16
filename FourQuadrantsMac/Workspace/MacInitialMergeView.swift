@@ -3,11 +3,12 @@ import SwiftUI
 struct MacInitialMergeView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var syncService: SyncService
-    @State private var selectedIDs: Set<UUID>
+    @State private var selectedIDs: Set<UUID> = []
+    @State private var profileID: UUID?
 
     init(syncService: SyncService) {
         self.syncService = syncService
-        _selectedIDs = State(initialValue: Set(syncService.pendingInitialTasks.map(\.id)))
+        _profileID = State(initialValue: syncService.pendingMergeProfileID)
     }
 
     var body: some View {
@@ -15,7 +16,12 @@ struct MacInitialMergeView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("首次合并").font(.title2.weight(.semibold))
-                    Text("选择要上传到 Microsoft To Do 的本地任务。")
+                    if let account = syncService.accountName {
+                        Label(account, systemImage: "person.crop.circle")
+                            .font(.subheadline.weight(.medium))
+                            .privacySensitive()
+                    }
+                    Text("sync_pending_merge_detail")
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -24,8 +30,8 @@ struct MacInitialMergeView: View {
                 }
                 Button("开始同步") {
                     Task {
-                        await syncService.completeInitialMerge(includedLocalTaskIDs: selectedIDs)
-                        dismiss()
+                        await syncService.completeInitialMerge(profileID: profileID, includedLocalTaskIDs: selectedIDs)
+                        if !syncService.needsInitialMerge { dismiss() }
                     }
                 }
                 .buttonStyle(.borderedProminent)
@@ -36,7 +42,8 @@ struct MacInitialMergeView: View {
                 Toggle(isOn: selection(for: task.id)) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(task.title)
-                        Text(task.isCompleted ? "已完成" : "将上传到 Microsoft To Do")
+                            .strikethrough(task.isCompleted)
+                        Text(selectedIDs.contains(task.id) ? String(localized: "将上传到 Microsoft To Do") : String(localized: "仅保留在本地"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

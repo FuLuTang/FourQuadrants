@@ -43,7 +43,7 @@ private struct WidgetSnapshotPayload: Codable {
 
 enum WidgetSnapshotService {
     private static let filename = "widget-snapshot.json"
-    private static let maxRecommendedTasks = 5
+    private static let maxWidgetTasks = 8
     private static let maxScheduleItems = 6
     private static let defaultScheduleColorHex = "#5E81F4"
     private static let appGroup: String = {
@@ -64,7 +64,7 @@ enum WidgetSnapshotService {
         let visibleTasks = tasks.filter { task in
             !task.isCompleted || now.timeIntervalSince(task.completedAt ?? .distantPast) <= TaskStore.completionVisibilityDuration
         }
-        let sorted = TaskOrdering.recommended(visibleTasks, limit: maxRecommendedTasks)
+        let sorted = TaskOrdering.recommended(visibleTasks, limit: maxWidgetTasks)
         let counts = Dictionary(grouping: openTasks, by: { $0.category }).mapValues(\.count)
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
@@ -139,7 +139,7 @@ enum WidgetSnapshotService {
         counts: [TaskCategory: Int],
         transform: (QuadrantTask) -> WidgetSnapshotPayload.Task
     ) -> WidgetSnapshotPayload.Quadrant {
-        let categoryTasks = TaskOrdering.sorted(tasks.filter { quadrant(for: $0) == category }, by: .intelligence).prefix(5).map(transform)
+        let categoryTasks = TaskOrdering.sorted(tasks.filter { quadrant(for: $0) == category }, by: .intelligence).prefix(maxWidgetTasks).map(transform)
         return WidgetSnapshotPayload.Quadrant(
             key: category.rawValue,
             title: String(localized: String.LocalizationValue(title)),

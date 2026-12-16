@@ -19,7 +19,7 @@ private struct QuadrantOverviewView: View {
     @Environment(\.widgetRenderingMode) private var renderingMode
     let entry: SnapshotEntry
 
-    private var taskLimit: Int { family == .systemLarge ? 3 : 1 }
+    private var taskLimit: Int { family == .systemLarge ? 6 : 1 }
 
     var body: some View {
         Grid(horizontalSpacing: 6, verticalSpacing: 6) {
@@ -59,10 +59,12 @@ private struct QuadrantOverviewView: View {
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                 } else {
-                    ForEach(tasks) { task in
-                        Text(task.title)
-                            .font(.caption)
-                            .lineLimit(1)
+                    VStack(alignment: .leading, spacing: WidgetMetrics.rowSpacing) {
+                        ForEach(tasks) { task in
+                            Text(task.title)
+                                .font(.caption)
+                                .lineLimit(1)
+                        }
                     }
                 }
                 Spacer(minLength: 0)

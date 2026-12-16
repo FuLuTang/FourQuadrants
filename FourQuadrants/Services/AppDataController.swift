@@ -61,6 +61,14 @@ final class AppDataController {
         WidgetTaskCompletionBridge.complete = nil
         do {
             let container = try persistence.makeContainer()
+            #if os(iOS)
+            do {
+                try LegacyTaskImport.runIfNeeded(into: container, group: persistence.appGroupIdentifier)
+            } catch {
+                state = .recoveryRequired(.legacyImportFailed)
+                return
+            }
+            #endif
             let taskStore = TaskStore(modelContext: container.mainContext)
             SyncService.shared.configure(modelContext: container.mainContext, taskStore: taskStore)
             WidgetTaskCompletionBridge.complete = { [weak taskStore, context = container.mainContext] id in

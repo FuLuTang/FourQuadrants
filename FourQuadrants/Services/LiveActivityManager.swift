@@ -1,12 +1,14 @@
 @preconcurrency import ActivityKit
 import SwiftData
 import Foundation
+import OSLog
 
 /// 灵动岛管理器 - 负责启动/更新/结束 Live Activity
 @MainActor
 class LiveActivityManager {
     static let shared = LiveActivityManager()
     
+    private let logger = Logger(subsystem: "com.fulu.FourQuadrants", category: "LiveActivity")
     private var currentActivity: Activity<FourQuadrantsWidgetAttributes>?
     private var timer: Timer?
     private var modelContainer: ModelContainer?
@@ -126,11 +128,11 @@ class LiveActivityManager {
     }
     
     private func fetchActiveTasks(context: ModelContext, now: Date) -> [DailyTask] {
-        let (todayStart, todayEnd) = todayBounds(for: now)
-        
+        let todayStart = Calendar.current.startOfDay(for: now)
+        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: todayStart) ?? todayStart
+
         let predicate = #Predicate<DailyTask> { task in
-            task.startAt >= todayStart &&
-            task.startAt < todayEnd &&
+            task.startAt >= yesterday &&
             task.completedAt == nil &&
             task.startAt <= now
         }
@@ -142,7 +144,7 @@ class LiveActivityManager {
             // 过滤：endAt > now (计算属性无法放入 Predicate)
             return tasks.filter { $0.endAt > now }
         } catch {
-            print("❌ LiveActivityManager fetch error: \(error)")
+            logger.error("LiveActivityManager fetch error: \(error.localizedDescription, privacy: .private)")
             return []
         }
     }
@@ -167,7 +169,7 @@ class LiveActivityManager {
         do {
             return try context.fetch(descriptor).first
         } catch {
-            print("❌ LiveActivityManager next-task fetch error: \(error)")
+            logger.error("LiveActivityManager next-task fetch error: \(error.localizedDescription, privacy: .private)")
             return nil
         }
     }
@@ -184,9 +186,8 @@ class LiveActivityManager {
                 content: content,
                 pushType: nil
             )
-            print("✅ LiveActivity started: \(state.title)")
         } catch {
-            print("❌ Failed to start LiveActivity: \(error)")
+            logger.error("Failed to start LiveActivity: \(error.localizedDescription, privacy: .private)")
         }
     }
     

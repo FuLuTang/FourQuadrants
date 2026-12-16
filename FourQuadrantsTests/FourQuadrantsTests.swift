@@ -4,7 +4,7 @@ import Testing
 @testable import FourQuadrants
 
 struct FourQuadrantsTests {
-    @Test func widgetDeepLinksRouteToTheExpectedDestination() throws {
+    @Test @MainActor func widgetDeepLinksRouteToTheExpectedDestination() throws {
         let taskID = UUID()
         #expect(WidgetRoute(url: URL(string: "fourquadrants://today")!) == .today)
         #expect(WidgetRoute(url: URL(string: "fourquadrants://quadrant/important_urgent")!) == .quadrant(.importantAndUrgent))
@@ -327,26 +327,28 @@ struct FourQuadrantsTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
 
-        let configuration = ModelConfiguration(
-            "FourQuadrants-v1",
-            schema: Schema(versionedSchema: AppSchemaV1.self),
-            url: storeURL,
-            cloudKitDatabase: .none
-        )
-        let firstContainer = try ModelContainer(
-            for: Schema(versionedSchema: AppSchemaV1.self),
-            configurations: configuration
-        )
-        let firstStore = TaskStore(modelContext: firstContainer.mainContext)
-        #expect(try firstContainer.mainContext.fetch(FetchDescriptor<QuadrantTask>()).isEmpty)
-        #expect(firstStore.addTask(title: "Persist me", importance: .normal, isUrgent: false, isTop: false))
+        try autoreleasepool {
+            let configuration = ModelConfiguration(
+                "FourQuadrants-v1",
+                schema: Schema(versionedSchema: AppSchemaV1.self),
+                url: storeURL,
+                cloudKitDatabase: .none
+            )
+            let firstContainer = try ModelContainer(
+                for: Schema(versionedSchema: AppSchemaV1.self),
+                configurations: configuration
+            )
+            let firstStore = TaskStore(modelContext: firstContainer.mainContext)
+            #expect(try firstContainer.mainContext.fetch(FetchDescriptor<QuadrantTask>()).isEmpty)
+            #expect(firstStore.addTask(title: "Persist me", importance: .normal, isUrgent: false, isTop: false))
 
-        let reopenedContainer = try ModelContainer(
-            for: Schema(versionedSchema: AppSchemaV1.self),
-            configurations: configuration
-        )
-        let reopenedTasks = try reopenedContainer.mainContext.fetch(FetchDescriptor<QuadrantTask>())
-        #expect(reopenedTasks.map(\.title) == ["Persist me"])
+            let reopenedContainer = try ModelContainer(
+                for: Schema(versionedSchema: AppSchemaV1.self),
+                configurations: configuration
+            )
+            let reopenedTasks = try reopenedContainer.mainContext.fetch(FetchDescriptor<QuadrantTask>())
+            #expect(reopenedTasks.map(\.title) == ["Persist me"])
+        }
     }
 
     @Test @MainActor func failedSaveRollsBackAndReportsError() throws {

@@ -54,7 +54,6 @@ struct FourQuadrantsApp: App {
                     }
                     .task {
                         _ = AppLifecycleManager.shared.performUpdateIfNeeded()
-                        requestNotificationPermission()
                     }
             case .recoveryRequired(let error):
                 DataStoreRecoveryView(
@@ -75,9 +74,5 @@ struct FourQuadrantsApp: App {
         }
         #endif
         return AppDataController()
-    }
-
-    private func requestNotificationPermission() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { _, _ in }
     }
 }

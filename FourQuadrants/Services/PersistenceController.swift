@@ -6,6 +6,7 @@ enum PersistenceError: LocalizedError, Equatable {
     case appGroupUnavailable(String)
     case storeCreationFailed(String)
     case resetFailed(String)
+    case legacyImportFailed
 
     var errorDescription: String? {
         switch self {
@@ -13,6 +14,8 @@ enum PersistenceError: LocalizedError, Equatable {
             "无法访问应用共享数据。请检查 App Group 配置。"
         case .storeCreationFailed:
             "无法打开本地任务数据。"
+        case .legacyImportFailed:
+            String(localized: "legacy_import_failed")
         case .resetFailed:
             "无法重置本地任务数据。"
         }
@@ -47,7 +50,7 @@ struct PersistenceController {
                 configurations: configuration
             )
         } catch {
-            Self.logger.error("Unable to create SwiftData container: \(error.localizedDescription, privacy: .public)")
+            Self.logger.error("Unable to create SwiftData container: \(error.localizedDescription, privacy: .private)")
             throw PersistenceError.storeCreationFailed(error.localizedDescription)
         }
     }

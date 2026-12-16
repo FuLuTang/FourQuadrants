@@ -123,58 +123,91 @@ private struct QuadrantTasksView: View {
     let referenceDate: Date
 
     private var tint: Color { accented ? .primary : (quadrant?.color ?? .blue) }
+    private var title: String { quadrant?.title ?? "Quadrant" }
+    private var count: String { "\(quadrant?.count ?? 0)" }
 
     var body: some View {
         Group {
-            if family == .systemSmall {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 5) {
-                        Circle()
-                            .fill(tint)
-                            .frame(width: 8, height: 8)
-                            .widgetAccentable()
-                        QuadrantWidgetTitle(title: quadrant?.title ?? "Quadrant", key: quadrant?.key, font: .caption)
-                            .lineLimit(1)
-                            .widgetAccentable()
-                        Spacer(minLength: 0)
-                        Text("\(quadrant?.count ?? 0)")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.secondary)
-                    }
-                    taskList(compact: true)
-                }
-            } else {
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Image(systemName: quadrantIcon)
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(tint)
-                            .frame(width: 30, height: 30)
-                            .background(tint.opacity(0.14), in: Circle())
-                            .widgetAccentable()
-                        Spacer(minLength: 0)
-                        Text("\(quadrant?.count ?? 0)")
-                            .font(.system(size: 28, weight: .bold, design: .rounded))
-                            .contentTransition(.numericText())
-                        QuadrantWidgetTitle(title: quadrant?.title ?? "Quadrant", key: quadrant?.key, font: .caption2)
-                            .foregroundStyle(tint)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.75)
-                            .widgetAccentable()
-                    }
-                    .frame(width: 68)
-                    .frame(maxHeight: .infinity, alignment: .leading)
-
-                    Rectangle()
-                        .fill(Color.primary.opacity(0.12))
-                        .frame(width: 1)
-                        .padding(.vertical, 2)
-
-                    taskList(compact: false)
-                }
+            switch family {
+            case .systemSmall:
+                smallLayout
+            case .systemLarge:
+                largeLayout
+            default:
+                mediumLayout
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private var smallLayout: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 5) {
+                Circle()
+                    .fill(tint)
+                    .frame(width: 8, height: 8)
+                    .widgetAccentable()
+                QuadrantWidgetTitle(title: title, key: quadrant?.key, font: .caption)
+                    .lineLimit(1)
+                    .widgetAccentable()
+                Spacer(minLength: 0)
+                Text(count)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.secondary)
+            }
+            taskList(compact: true)
+        }
+    }
+
+    private var mediumLayout: some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                iconBadge(diameter: 30, symbolSize: 17)
+                Spacer(minLength: 0)
+                Text(count)
+                    .font(.system(size: 28, weight: .bold, design: .rounded))
+                    .contentTransition(.numericText())
+                QuadrantWidgetTitle(title: title, key: quadrant?.key, font: .caption2)
+                    .foregroundStyle(tint)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .widgetAccentable()
+            }
+            .frame(width: 68)
+            .frame(maxHeight: .infinity, alignment: .leading)
+
+            Rectangle()
+                .fill(Color.primary.opacity(0.12))
+                .frame(width: 1)
+                .padding(.vertical, 2)
+
+            taskList(compact: false)
+        }
+    }
+
+    private var largeLayout: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                iconBadge(diameter: 24, symbolSize: 13)
+                QuadrantWidgetTitle(title: title, key: quadrant?.key, font: .subheadline)
+                    .lineLimit(1)
+                    .widgetAccentable()
+                Spacer(minLength: 0)
+                Text(count)
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .contentTransition(.numericText())
+            }
+            taskList(compact: false)
+        }
+    }
+
+    private func iconBadge(diameter: CGFloat, symbolSize: CGFloat) -> some View {
+        Image(systemName: quadrantIcon)
+            .font(.system(size: symbolSize, weight: .semibold))
+            .foregroundStyle(tint)
+            .frame(width: diameter, height: diameter)
+            .background(tint.opacity(0.14), in: Circle())
+            .widgetAccentable()
     }
 
     private func taskList(compact: Bool) -> some View {

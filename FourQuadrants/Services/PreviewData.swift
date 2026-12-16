@@ -17,7 +17,13 @@ enum PreviewData {
             ("确认明天的会议时间", .normal, true, 1, ""),
             ("领取快递", .normal, true, 0, ""),
             ("整理桌面文件", .normal, false, nil, ""),
-            ("看看收藏的文章", .low, false, nil, "")
+            ("看看收藏的文章", .low, false, nil, ""),
+            ("修复登录页面的崩溃问题", .high, true, 0, "复现路径已记录，等待测试机验证。"),
+            ("准备周五的客户演示", .high, true, 1, "整理演示大纲与数据截图。"),
+            ("确认供应商的报价单", .high, true, 2, ""),
+            ("更新发布说明", .high, true, 0, ""),
+            ("梳理知识库的目录结构", .high, false, 10, "把零散笔记归入统一分类。"),
+            ("规划年度读书清单", .high, false, nil, "")
         ]
         var tasks: [QuadrantTask] = []
         for (index, sample) in samples.enumerated() {
@@ -28,7 +34,7 @@ enum PreviewData {
             context.insert(task)
             tasks.append(task)
         }
-        let finished = QuadrantTask(id: UUID(uuidString: "00000000-0000-4000-8000-000000000011")!, title: "完成第一轮需求讨论", importance: .high)
+        let finished = QuadrantTask(id: UUID(uuidString: "00000000-0000-4000-8000-000000000101")!, title: "完成第一轮需求讨论", importance: .high)
         finished.completedAt = today.addingTimeInterval(-3600)
         context.insert(finished)
         let blocks: [(String, Int, Int, String, Int?)] = [

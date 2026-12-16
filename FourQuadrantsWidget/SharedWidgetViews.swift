@@ -8,6 +8,11 @@ enum FourQuadrantsWidgetDeepLink {
     static let today = URL(string: "fourquadrants://today")!
 }
 
+enum WidgetMetrics {
+    static let rowHeight: CGFloat = 24
+    static let rowSpacing: CGFloat = 6
+}
+
 extension WidgetFamily {
     /// Task rows that fit in a quadrant or recommendation widget of this size.
     var taskRowLimit: Int {
@@ -37,11 +42,12 @@ struct WidgetTaskList: View {
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: WidgetMetrics.rowSpacing) {
                 ForEach(visibleTasks) { task in
                     WidgetTaskRow(task: task, compact: compact, accented: accented, referenceDate: referenceDate)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .frame(height: WidgetMetrics.rowHeight)
                 }
+                Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
@@ -75,33 +81,21 @@ struct WidgetTaskRow: View {
                         .font(.caption.weight(.medium))
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 7)
+                        .padding(.horizontal, compact ? 4 : 7)
                         .padding(.vertical, 3)
                         .background {
                             RoundedRectangle(cornerRadius: 7, style: .continuous)
                                 .fill(accented ? Color.primary.opacity(0.08) : categoryColor.opacity(0.10))
                         }
-                    dueIndicator
+                    if !compact, let dueDate = task.dueDate {
+                        WidgetRelativeDueBadge(dueDate: dueDate, referenceDate: referenceDate, accented: accented, dueLabel: task.dueLabel)
+                    }
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder
-    private var dueIndicator: some View {
-        if let dueDate = task.dueDate, !compact {
-            WidgetRelativeDueBadge(dueDate: dueDate, referenceDate: referenceDate, accented: accented, dueLabel: task.dueLabel)
-        } else if task.hasDueDate == true {
-            Image(systemName: task.isOverdue ? "bell.fill" : "clock")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(accented ? Color.primary : (task.isOverdue ? .red : .blue))
-                .widgetAccentable()
-                .frame(width: 16)
-                .accessibilityLabel(Text(task.dueLabel))
-        }
     }
 }
 

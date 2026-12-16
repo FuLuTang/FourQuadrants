@@ -37,7 +37,7 @@
 "category_important_urgent" = "Important & Urgent";
 "category_important_not_urgent" = "Important";
 "category_urgent_not_important" = "Urgent";
-"category_not_important_not_urgent" = "✗Important✗Urgent";
+"category_not_important_not_urgent" = "Neither";
 "quadrant_card_important" = "Important";
 "quadrant_card_urgent" = "Urgent";
 "quadrant_card_separator" = " & ";
@@ -57,8 +57,8 @@
 "sync_status_details_title" = "Sync Details";
 "sync_status_details_section" = "Sync Information";
 "sync_status_account" = "Account";
-"sync_status_last_sync" = "Last sync";
-"sync_status_last_sync_format" = "Last sync: %@";
+"sync_status_last_sync" = "Last successful sync";
+"sync_status_last_sync_format" = "Last successful sync: %@";
 "sync_status_automatic_sync" = "Automatic sync";
 "sync_status_enabled" = "On";
 "sync_status_disabled" = "Off";
@@ -95,6 +95,17 @@
 "settings_theme_dark" = "Dark";
 
 "settings_sync_section" = "Sync";
+"sync_pending_merge" = "Choose Local Tasks";
+"sync_pending_merge_detail" = "Choose which local tasks to upload to Microsoft To Do. You can leave all tasks unselected and still sync your default To Do list.";
+"sync_waiting_first" = "Waiting for first sync";
+"sync_choose_tasks" = "Choose Local Tasks";
+"sync_retry" = "Retry Sync";
+"sync_first_connection" = "Connect a personal Microsoft account to use the tasks already in your default Microsoft To Do list. Changes sync both ways.";
+"sync_manage" = "Sync Settings";
+"sync_error_busy" = "Sync is in progress. Wait for it to finish before disconnecting.";
+"sync_error_cancelled" = "Sync canceled. Try again.";
+"同步诊断" = "Sync Diagnostics";
+"Microsoft To Do 同步诊断" = "Microsoft To Do Sync Diagnostics";
 "sync_connected" = "Connected to Microsoft To Do";
 "sync_last_time" = "Last sync: %@";
 "sync_never" = "Not synced yet";
@@ -141,16 +152,18 @@
 
 /* Privacy & Terms */
 "privacy_title" = "Privacy Policy";
-"privacy_intro" = "We respect and protect your privacy.";
-"privacy_data_storage_title" = "Data Storage";
-"privacy_data_storage_desc" = "All data is stored locally. If sync is enabled, data is processed via official Microsoft API.";
-"privacy_data_collection_title" = "Data Collection";
-"privacy_data_collection_desc" = "We do not collect any personal info.";
-"privacy_third_party_title" = "Third Party Services";
-"privacy_third_party_desc" = "Microsoft Graph API is used for sync.";
+"privacy_intro" = "You can use XiangXian (4Quadrants) offline without an account. The developer does not receive your tasks on a server or use ads, cross-app tracking or third-party analytics.";
+"privacy_data_storage_title" = "On your device";
+"privacy_data_storage_desc" = "Tasks, schedules, preferences and sync records are stored on your device. The app and its widgets access tasks through a shared container. Widgets and Live Activities may show task titles and times on the Lock Screen. You can remove widgets or turn off Live Activities in the app.";
+"privacy_third_party_title" = "Optional Microsoft To Do sync";
+"privacy_third_party_desc" = "When you connect a personal Microsoft account, the Microsoft Authentication Library requests access to your basic profile and permission to read and write tasks. It manages tokens in the system Keychain. When sync is enabled, task titles, notes, dates, completion status, importance and quadrant information sync both ways with Microsoft To Do via Microsoft Graph. Microsoft processes account and cloud data under its privacy statement.";
+"privacy_deletion_title" = "Retention and deletion";
+"privacy_deletion_desc" = "Disconnecting Microsoft To Do in Settings stops sync and keeps tasks on both sides. Deletions can propagate while sync is on. To manage copies separately, disconnect first and delete them in each app. Deleting the app clears local app data and leaves Microsoft cloud tasks intact.";
+"privacy_contact_title" = "Contact the developer";
+"privacy_contact_desc" = "If you email feedback, the developer receives your email address and message to handle your request. Use the address below for privacy questions or to request deletion of feedback.";
 
 "terms_title" = "Terms of Service";
-"terms_intro" = "Welcome to FourQuadrants.";
+"terms_intro" = "Welcome to XiangXian (4Quadrants).";
 "terms_license_title" = "License";
 "terms_license_desc" = "Limited, non-exclusive, non-transferable license for personal use.";
 "terms_disclaimer_title" = "Disclaimer";
@@ -226,6 +239,21 @@
 "widget_today_focus" = "Today focus";
 "widget_open_count" = "%d open";
 "widget_more_tasks" = "+%d more";
+"此任务关联了多个 Microsoft 账户，已停止同步该任务。" = "Sync stopped for this task because it is linked to multiple Microsoft accounts.";
+"仅保留在本地" = "Keep on this device only";
+"首次同步" = "First Sync";
+"将同步到 Microsoft To Do" = "Will sync to Microsoft To Do";
+"Delta 条目" = "Delta entries";
+"PATCH 字段" = "PATCH fields";
+"保留本地 Outbox" = "Pending local changes kept";
+"复制无敏感信息同步诊断报告" = "Copy privacy-safe sync report";
+"字段观测" = "Field observations";
+"导入 / 更新 / 删除" = "Imported / Updated / Deleted";
+"建议验证" = "Suggested Checks";
+"运行 Microsoft To Do 同步诊断" = "Run Microsoft To Do sync diagnostic";
+"错误" = "Error";
+"在 Microsoft To Do 编辑高重要性、描述和到期日；再在四象限中拖入“重要不紧急”。运行诊断后查看 PATCH 字段是否含 importance，以及字段观测是否显示 value、null 或 unobserved。" = "In Microsoft To Do, mark a task as important and edit its description and due date. Drag it to Important, Not Urgent in the matrix. Run the diagnostic, then check whether the PATCH fields include importance and whether the field observations show value, null, or unobserved.";
+"若要确认远端最终字段，请在开发工具中明确触发一次单任务读取；常规同步不会为诊断额外循环请求。" = "Developers can verify the final remote fields by fetching the task once in their developer tools. Normal sync does not poll for diagnostic data.";
 "sync_diagnostic_run" = "Run Sync Diagnostic";
 "sync_diagnostic_privacy" = "Runs a normal sync and summarizes the result. It creates no extra tasks and stores no task content or account identifier.";
 "sync_diagnostic_latest_report" = "Latest Report";
@@ -547,3 +575,31 @@
 "升序" = "Ascending";
 "降序" = "Descending";
 "排序方向" = "Sort Direction";
+
+"privacy_microsoft" = "Microsoft Privacy Statement";
+
+"取消本次连接" = "Cancel Sign-In";
+
+"断开 Microsoft To Do？" = "Disconnect Microsoft To Do?";
+
+"断开账户" = "Disconnect Account";
+
+"这会停止此设备的同步并移除本机登录令牌。本地任务和 Microsoft To Do 中的任务都不会被删除。" = "This stops sync on this device and removes the local sign-in token. Local and Microsoft To Do tasks are kept.";
+
+"同步会将标题、备注、日期、完成状态、重要性和四象限信息发送至 Microsoft To Do。" = "Sync shares task titles, notes, dates, completion status, importance and quadrant information with Microsoft To Do.";
+
+"legacy_import_failed" = "Previous tasks could not be imported. The original database is still on this device. Retry or contact support before deleting the app.";
+
+"同步服务尚未准备好。" = "Sync is not ready yet.";
+"请先连接 Microsoft 帐户。" = "Connect a Microsoft account first.";
+"未找到 Microsoft To Do 的默认 Tasks 清单。" = "Could not find your default Tasks list in Microsoft To Do.";
+"Microsoft 登录没有返回有效令牌。" = "Microsoft sign-in did not return a valid token.";
+"当前无法打开 Microsoft 登录页面。" = "Unable to open the Microsoft sign-in page.";
+"Microsoft To Do 同步游标重置后仍然失败，请稍后重试。" = "Sync failed after resetting the Microsoft To Do sync state. Try again later.";
+"Microsoft Graph 请求失败。" = "Microsoft Graph request failed.";
+"Microsoft Graph 返回了无法识别的数据。" = "Microsoft Graph returned an unexpected response.";
+"Microsoft 服务暂时繁忙，请稍后重试。" = "Microsoft is busy. Try again later.";
+"graph_error_status" = "Microsoft To Do request failed (HTTP %ld).";
+"ms_login_failure" = "Microsoft sign-in failed (%ld). Please reconnect.";
+"ms_sync_failure" = "Microsoft To Do sync failed (%ld).";
+"ms_sync_retry_count" = "Pending changes: %ld. Sync will retry automatically.";

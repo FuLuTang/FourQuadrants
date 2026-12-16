@@ -4,6 +4,7 @@ import Combine
 
 struct DailyView: View {
     @Environment(TaskStore.self) private var taskStore
+    @Environment(\.locale) private var locale
     @State private var selectedDate: Date = Date()
     @State private var scrollProxy: ScrollViewProxy?
     @State private var showAddTaskSheet = false // Add Sheet State
@@ -246,7 +247,9 @@ struct DailyView: View {
                 .buttonStyle(.plain) // 保持玻璃原始质感
                 
                 // 2. 文字部分（支持滑动）
-                Text(selectedDate.formatted(date: .abbreviated, time: .omitted))
+                Text(selectedDate.formatted(
+                    Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
+                ))
                     .font(.system(.headline, design: .rounded).monospacedDigit())
                     .frame(minWidth: 120)
                     .padding(.vertical, 12)

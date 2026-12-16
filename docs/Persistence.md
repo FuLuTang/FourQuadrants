@@ -2,7 +2,7 @@
 
 ## 存储
 
-- 使用 SwiftData，`AppSchemaV1`（版本 1.0.0）包含六个模型：`QuadrantTask`、`DailyTask`、`MicrosoftTodoSyncProfile`、`MicrosoftTodoTaskLink`、`MicrosoftTodoSyncOperation`、`MicrosoftTodoDeletionTombstone`。尚未发布过旧版本，代码中没有迁移计划；早期原型数据库不受支持。
+- 使用 SwiftData，`AppSchemaV1`（版本 1.0.0）包含六个模型：`QuadrantTask`、`DailyTask`、`MicrosoftTodoSyncProfile`、`MicrosoftTodoTaskLink`、`MicrosoftTodoSyncOperation`、`MicrosoftTodoDeletionTombstone`。iOS 启动同步前通过 LegacyTaskImport 只读导入旧版 default.store，优先使用 App Group，找不到时检查应用本地目录。按 UUID 跳过已有记录，成功后标记完成。原库保留，旧同步标识不直接绑定新账户。
 - 配置名 `FourQuadrants-v1`，文件名 `FourQuadrants-v1.store`，`cloudKitDatabase: .none`。
 - `QuadrantTask.dailyTasks` 与 `DailyTask.quadrantTask` 为一对多关系，删除规则 `.nullify`：删除象限任务不会删除日程。
 

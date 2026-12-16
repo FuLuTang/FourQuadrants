@@ -21,28 +21,23 @@ private struct DailyScheduleView: View {
 
     private var accented: Bool { renderingMode == .accented }
     private var current: WidgetSnapshot.ScheduleItem? { entry.snapshot.currentSchedule(at: entry.date) }
-    private var upcoming: [WidgetSnapshot.ScheduleItem] {
-        Array(entry.snapshot.upcomingSchedule(at: entry.date).prefix(family == .systemSmall ? 2 : 4))
-    }
+    private var upcoming: [WidgetSnapshot.ScheduleItem] { entry.snapshot.upcomingSchedule(at: entry.date) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("widget_today_schedule")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-
-            if let current {
-                CurrentScheduleRow(item: current, accented: accented)
-            }
+                .lineLimit(1)
 
             if current == nil && upcoming.isEmpty {
                 Label("widget_schedule_empty", systemImage: "checkmark.circle")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-            }
-
-            ForEach(upcoming) { item in
-                UpcomingScheduleRow(item: item, accented: accented)
+            } else if family == .systemSmall {
+                smallContent
+            } else {
+                mediumContent
             }
 
             Spacer(minLength: 0)
@@ -51,16 +46,57 @@ private struct DailyScheduleView: View {
         .containerBackground(for: .widget) { Color.clear }
         .widgetURL(FourQuadrantsWidgetDeepLink.today)
     }
+
+    private var smallContent: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let current {
+                FocusScheduleRow(item: current, isInProgress: true, accented: accented)
+            }
+            ForEach(upcoming.prefix(2)) { item in
+                UpcomingScheduleRow(item: item, accented: accented)
+            }
+        }
+    }
+
+    private var mediumContent: some View {
+        HStack(alignment: .top, spacing: 12) {
+            focusColumn
+                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(remainingUpcoming.prefix(3)) { item in
+                    UpcomingScheduleRow(item: item, accented: accented)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// The schedule in progress, or the next one when nothing is in progress.
+    @ViewBuilder
+    private var focusColumn: some View {
+        if let current {
+            FocusScheduleRow(item: current, isInProgress: true, accented: accented)
+        } else if let next = upcoming.first {
+            FocusScheduleRow(item: next, isInProgress: false, accented: accented)
+        }
+    }
+
+    private var remainingUpcoming: ArraySlice<WidgetSnapshot.ScheduleItem> {
+        current == nil ? upcoming.dropFirst() : upcoming[...]
+    }
 }
 
-private struct CurrentScheduleRow: View {
+private struct FocusScheduleRow: View {
     let item: WidgetSnapshot.ScheduleItem
+    let isInProgress: Bool
     let accented: Bool
+
+    private var tint: Color { accented ? .primary : item.color }
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             RoundedRectangle(cornerRadius: 2, style: .continuous)
-                .fill(accented ? Color.primary : item.color)
+                .fill(tint)
                 .frame(width: 3)
                 .widgetAccentable()
 
@@ -71,14 +107,19 @@ private struct CurrentScheduleRow: View {
                 Text(item.startAt...item.endAt)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                ProgressView(timerInterval: item.startAt...item.endAt, countsDown: false) {
-                    EmptyView()
-                } currentValueLabel: {
-                    EmptyView()
+                    .lineLimit(1)
+                if isInProgress {
+                    ProgressView(timerInterval: item.startAt...item.endAt, countsDown: false) {
+                        EmptyView()
+                    } currentValueLabel: {
+                        EmptyView()
+                    }
+                    .tint(tint)
+                    .padding(.top, 2)
                 }
-                .tint(accented ? Color.primary : item.color)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

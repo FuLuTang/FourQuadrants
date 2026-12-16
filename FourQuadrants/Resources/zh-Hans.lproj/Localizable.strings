@@ -37,7 +37,7 @@
 "category_important_urgent" = "重要&紧急";
 "category_important_not_urgent" = "重要";
 "category_urgent_not_important" = "紧急";
-"category_not_important_not_urgent" = "✗重要✗紧急";
+"category_not_important_not_urgent" = "不重要不紧急";
 "quadrant_card_important" = "重要";
 "quadrant_card_urgent" = "紧急";
 "quadrant_card_separator" = "&";
@@ -57,8 +57,8 @@
 "sync_status_details_title" = "同步详情";
 "sync_status_details_section" = "同步信息";
 "sync_status_account" = "账户";
-"sync_status_last_sync" = "上次同步";
-"sync_status_last_sync_format" = "上次同步：%@";
+"sync_status_last_sync" = "上次成功同步";
+"sync_status_last_sync_format" = "上次成功同步：%@";
 "sync_status_automatic_sync" = "自动同步";
 "sync_status_enabled" = "已开启";
 "sync_status_disabled" = "已关闭";
@@ -95,6 +95,17 @@
 "settings_theme_dark" = "深色";
 
 "settings_sync_section" = "同步";
+"sync_pending_merge" = "请选择要同步的本机任务";
+"sync_pending_merge_detail" = "选择要上传到 Microsoft To Do 的本机任务。即使一项都不选，也能同步 Microsoft To Do 默认列表中的任务。";
+"sync_waiting_first" = "正在等待首次同步";
+"sync_choose_tasks" = "选择本机任务";
+"sync_retry" = "重试同步";
+"sync_first_connection" = "连接 Microsoft 个人账户，直接使用 Microsoft To Do 默认列表中的已有任务。在任一端修改任务，另一端也会同步更新。";
+"sync_manage" = "同步设置";
+"sync_error_busy" = "正在同步，请完成后再断开账户。";
+"sync_error_cancelled" = "同步已取消，请重试。";
+"同步诊断" = "同步诊断";
+"Microsoft To Do 同步诊断" = "Microsoft To Do 同步诊断";
 "sync_connected" = "已连接 Microsoft To Do";
 "sync_last_time" = "上次同步: %@";
 "sync_never" = "尚未同步";
@@ -141,16 +152,18 @@
 
 /* Privacy & Terms */
 "privacy_title" = "隐私政策";
-"privacy_intro" = "本应用尊重并保护您的隐私。";
-"privacy_data_storage_title" = "数据存储";
-"privacy_data_storage_desc" = "所有任务数据仅存储在您的设备本地。如果您选择启用 Microsoft To Do 同步，数据将通过微软官方 API 传输并存储在您的微软账户中。";
-"privacy_data_collection_title" = "数据收集";
-"privacy_data_collection_desc" = "我们不收集任何个人信息或使用数据。";
-"privacy_third_party_title" = "第三方服务";
-"privacy_third_party_desc" = "本应用使用 Microsoft Graph API 进行任务同步。使用该功能时，您的数据将受微软隐私政策保护。";
+"privacy_intro" = "项限可离线使用，无需注册。开发者没有接收任务数据的服务器，也不使用广告、跨应用追踪或第三方统计服务。";
+"privacy_data_storage_title" = "本机数据";
+"privacy_data_storage_desc" = "任务、日程、偏好和同步记录保存在设备上。主应用和小组件通过系统共享容器读取任务。小组件和实时活动可能在锁屏上显示任务标题和时间。你可以移除小组件，或在应用设置中关闭实时活动。";
+"privacy_third_party_title" = "可选的 Microsoft To Do 同步";
+"privacy_third_party_desc" = "连接个人 Microsoft 账户时，应用通过 Microsoft 身份验证库登录，申请读取基本资料和读写任务的权限。登录令牌由该库在系统钥匙串中管理。启用同步后，应用通过 Microsoft Graph 与 Microsoft To Do 双向传输任务标题、备注、日期、完成状态、重要性和象限信息。Microsoft 按其隐私声明处理账户和云端数据。";
+"privacy_deletion_title" = "保留与删除";
+"privacy_deletion_desc" = "在设置中断开 Microsoft To Do 会停止同步，保留两端的任务。同步开启时，删除操作也可能同步。若要分别管理两端的数据，请先断开，再在各端删除。删除应用可清除本机应用数据，不会删除 Microsoft 云端任务。";
+"privacy_contact_title" = "联系开发者";
+"privacy_contact_desc" = "如果你主动发送反馈邮件，开发者会收到你的邮箱地址和邮件内容，仅用于处理反馈。你可以通过下方邮箱提出隐私问题或请求删除反馈。";
 
 "terms_title" = "服务条款";
-"terms_intro" = "欢迎使用四象限应用。";
+"terms_intro" = "欢迎使用项限。";
 "terms_license_title" = "使用许可";
 "terms_license_desc" = "本应用授予您有限的、非独占的、不可转让的许可，仅供个人非商业用途。";
 "terms_disclaimer_title" = "免责声明";
@@ -225,6 +238,21 @@
 "widget_today_focus" = "今日重点";
 "widget_open_count" = "%d 项未完成";
 "widget_more_tasks" = "还有 %d 项";
+"此任务关联了多个 Microsoft 账户，已停止同步该任务。" = "此任务关联了多个 Microsoft 账户，已停止同步该任务。";
+"仅保留在本地" = "仅保留在本地";
+"首次同步" = "首次同步";
+"将同步到 Microsoft To Do" = "将同步到 Microsoft To Do";
+"Delta 条目" = "Delta 条目";
+"PATCH 字段" = "PATCH 字段";
+"保留本地 Outbox" = "保留本地 Outbox";
+"复制无敏感信息同步诊断报告" = "复制无敏感信息同步诊断报告";
+"字段观测" = "字段观测";
+"导入 / 更新 / 删除" = "导入 / 更新 / 删除";
+"建议验证" = "建议验证";
+"运行 Microsoft To Do 同步诊断" = "运行 Microsoft To Do 同步诊断";
+"错误" = "错误";
+"在 Microsoft To Do 编辑高重要性、描述和到期日；再在四象限中拖入“重要不紧急”。运行诊断后查看 PATCH 字段是否含 importance，以及字段观测是否显示 value、null 或 unobserved。" = "在 Microsoft To Do 编辑高重要性、描述和到期日；再在四象限中拖入“重要不紧急”。运行诊断后查看 PATCH 字段是否含 importance，以及字段观测是否显示 value、null 或 unobserved。";
+"若要确认远端最终字段，请在开发工具中明确触发一次单任务读取；常规同步不会为诊断额外循环请求。" = "若要确认远端最终字段，请在开发工具中明确触发一次单任务读取；常规同步不会为诊断额外循环请求。";
 "sync_diagnostic_run" = "运行同步诊断";
 "sync_diagnostic_privacy" = "运行一次正常同步并汇总结果；不会创建额外任务，也不会记录任务内容或账户标识。";
 "sync_diagnostic_latest_report" = "最近报告";
@@ -546,3 +574,31 @@
 "升序" = "升序";
 "降序" = "降序";
 "排序方向" = "排序方向";
+
+"privacy_microsoft" = "Microsoft 隐私声明";
+
+"取消本次连接" = "取消本次连接";
+
+"断开 Microsoft To Do？" = "断开 Microsoft To Do？";
+
+"断开账户" = "断开账户";
+
+"这会停止此设备的同步并移除本机登录令牌。本地任务和 Microsoft To Do 中的任务都不会被删除。" = "这会停止此设备的同步并移除本机登录令牌。本地任务和 Microsoft To Do 中的任务都不会被删除。";
+
+"同步会将标题、备注、日期、完成状态、重要性和四象限信息发送至 Microsoft To Do。" = "同步会将标题、备注、日期、完成状态、重要性和四象限信息发送至 Microsoft To Do。";
+
+"legacy_import_failed" = "旧版任务导入失败，原数据库仍保留在设备上。请重试或联系开发者，暂时不要删除应用。";
+
+"同步服务尚未准备好。" = "同步服务尚未准备好。";
+"请先连接 Microsoft 帐户。" = "请先连接 Microsoft 帐户。";
+"未找到 Microsoft To Do 的默认 Tasks 清单。" = "未找到 Microsoft To Do 的默认 Tasks 清单。";
+"Microsoft 登录没有返回有效令牌。" = "Microsoft 登录没有返回有效令牌。";
+"当前无法打开 Microsoft 登录页面。" = "当前无法打开 Microsoft 登录页面。";
+"Microsoft To Do 同步游标重置后仍然失败，请稍后重试。" = "Microsoft To Do 同步游标重置后仍然失败，请稍后重试。";
+"Microsoft Graph 请求失败。" = "Microsoft Graph 请求失败。";
+"Microsoft Graph 返回了无法识别的数据。" = "Microsoft Graph 返回了无法识别的数据。";
+"Microsoft 服务暂时繁忙，请稍后重试。" = "Microsoft 服务暂时繁忙，请稍后重试。";
+"graph_error_status" = "Microsoft To Do 请求失败（HTTP %ld）。";
+"ms_login_failure" = "Microsoft 登录失败（%ld）。请重新连接。";
+"ms_sync_failure" = "Microsoft To Do 同步失败（%ld）。";
+"ms_sync_retry_count" = "有 %ld 项更改尚未同步，系统会自动重试。";
