@@ -1,0 +1,44 @@
+--- a/FourQuadrants/FourQuadrantsApp.swift
++++ b/FourQuadrants/FourQuadrantsApp.swift
+@@ -30,6 +30,7 @@
+
+ extension Notification.Name {
+     static let widgetRoute = Notification.Name("FourQuadrants.widgetRoute")
++    static let storeShotSelectTab = Notification.Name("FourQuadrants.storeShotSelectTab")
+ }
+
+ @main
+@@ -43,7 +44,13 @@
+             case .loading:
+                 ProgressView()
+             case .ready(let session):
+-                MainView()
++                Group {
++                    if ProcessInfo.processInfo.arguments.contains("--store-shot-capture") {
++                        StoreShotCaptureHost()
++                    } else {
++                        MainView()
++                    }
++                }
+                     .modelContainer(session.container)
+                     .environment(session.taskStore)
+                     .onOpenURL { url in
+@@ -53,7 +60,7 @@
+                         MSALPublicClientApplication.handleMSALResponse(url, sourceApplication: nil)
+                     }
+                     .task {
+-                        _ = AppLifecycleManager.shared.performUpdateIfNeeded()
++                        return
+                     }
+             case .recoveryRequired(let error):
+                 DataStoreRecoveryView(
+@@ -67,7 +74,8 @@
+
+     private static func makeAppData() -> AppDataController {
+         #if DEBUG
+-        if ProcessInfo.processInfo.arguments.contains("--preview-data") {
++        let arguments = ProcessInfo.processInfo.arguments
++        if arguments.contains("--preview-data") || arguments.contains("--store-shot-capture") {
+             let container = try! PersistenceController.inMemoryContainer()
+             try! PreviewData.populate(container.mainContext)
+             return AppDataController(container: container, configureSync: false)

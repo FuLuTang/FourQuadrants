@@ -1,0 +1,29 @@
+{
+  "version": "1.0.1",
+  "localizations": {
+    "zh-Hans": {
+      "name": "项限",
+      "subtitle": "四象限理清优先级，待办双向同步",
+      "promotionalText": "已经在用 Microsoft To Do？原来的待办不用再抄一遍。连接个人 Microsoft 账户，就能用四象限整理默认「任务」清单。在任一端修改截止日期或勾选完成，同步后另一端也会更新。",
+      "description": "用四象限整理你在 Microsoft To Do 里已有的待办，无需重新录入，也不用维护两份清单。\n\n一份清单，两边都能改\n在 Microsoft To Do 里改了截止日期，同步后就能在项限里看到新日期。在项限里勾选完成，同步后 Microsoft To Do 里也会显示已完成。标题和备注也支持双向同步。\n\n先做哪一件？\n按重要和紧急程度把任务拖到对应的象限。你可以为任务设定提前几天转为紧急，让临近截止日期的事及时进入视野。\n\n给今天要做的事留出时间\n在时间轴上安排时段，关联已有任务。通过小组件查看待办和日程。\n\n不登录也能在本机离线使用。同步功能目前仅支持个人 Microsoft 账户下 Microsoft To Do 的默认「任务」清单。日程保存在本机，提醒和重复规则请在 Microsoft To Do 中设置。",
+      "keywords": "任务管理,时间管理,日程,清单,计划,效率,艾森豪威尔矩阵,小组件",
+      "whatsNew": "• 首次连接 Microsoft To Do 时，如果本机没有待办，项限会自动同步默认「任务」清单。\n• 已有本机待办？只上传你主动勾选的任务。换账号时，原账号关联的任务不会自动上传到新账号。\n• 设置中可查看上次成功同步的时间，失败后可直接重试。"
+    },
+    "en-US": {
+      "name": "XiangXian · 项限",
+      "subtitle": "Four quadrants, two-way sync",
+      "promotionalText": "Already use Microsoft To Do? Connect a personal Microsoft account to sort your default Tasks list into four quadrants. Changes sync both ways. No retyping.",
+      "description": "Use XiangXian (项限) to prioritize the tasks you already have in Microsoft To Do. No retyping or keeping two lists up to date.\n\nOne list, two-way sync\nChange a due date in Microsoft To Do and see the new date in XiangXian after syncing. Check off the task in XiangXian and it syncs back to Microsoft To Do as complete. Titles and notes sync both ways, too.\n\nDecide what comes first\nDrag tasks into four quadrants by importance and urgency. Choose how many days before a due date a task becomes urgent.\n\nMake time for today’s priorities\nBlock out time on your daily timeline and link each block to an existing task. Check your tasks and schedule with widgets.\n\nYou can work offline without signing in. Optional sync currently supports only the default Tasks list in Microsoft To Do for personal Microsoft accounts. Your daily schedule stays on this device. Manage reminders and recurrence in Microsoft To Do.",
+      "keywords": "task,planner,priority,eisenhower,matrix,urgent,schedule,widget,checklist,productivity,time blocking",
+      "whatsNew": "• Connect Microsoft To Do on a new installation and your default Tasks list syncs automatically if there are no local tasks.\n• Choose which existing local tasks to upload. Tasks linked to a different account stay out of the new account when you switch.\n• Check the last successful sync in Settings and retry if a sync fails."
+    },
+    "fr-FR": {
+      "name": "XiangXian · 项限",
+      "subtitle": "Tâches et priorités en synchro",
+      "promotionalText": "Classez vos tâches Microsoft To Do en quatre quadrants sans les ressaisir. La liste par défaut de votre compte Microsoft personnel se synchronise dans les deux sens.",
+      "description": "Avec XiangXian (项限), classez vos tâches Microsoft To Do par ordre de priorité sans les ressaisir ni tenir deux listes à jour. L’interface est disponible en anglais et en chinois simplifié.\n\nUne seule liste, modifiable des deux côtés\nModifiez une échéance dans Microsoft To Do et retrouvez la nouvelle date dans XiangXian après synchronisation. Cochez une tâche dans XiangXian et elle apparaîtra comme terminée dans Microsoft To Do une fois la synchronisation effectuée. Les titres et les notes se synchronisent aussi dans les deux sens.\n\nPar quoi commencer ?\nFaites glisser vos tâches dans les quatre quadrants selon leur importance et leur urgence. Choisissez combien de jours avant son échéance une tâche devient urgente.\n\nOrganisez votre journée\nRéservez des créneaux dans votre planning et associez-les à des tâches existantes. Consultez vos tâches et votre planning grâce aux widgets.\n\nVous pouvez travailler hors ligne sans vous connecter. La synchronisation est facultative et se limite à la liste « Tâches » par défaut de Microsoft To Do pour les comptes Microsoft personnels. Votre planning reste sur cet appareil. Les rappels et les récurrences se règlent dans Microsoft To Do.",
+      "keywords": "matrice,eisenhower,quadrants,urgence,planning,agenda,liste,organisation,productivité,widget",
+      "whatsNew": "• À la première connexion à Microsoft To Do, la liste par défaut se synchronise automatiquement si vous n’avez aucune tâche locale.\n• Choisissez les tâches locales à envoyer. Si vous changez de compte, les tâches liées au compte précédent ne sont pas envoyées au nouveau.\n• Consultez la date de la dernière synchronisation réussie dans les réglages et réessayez en cas d’échec."
+    }
+  }
+}
