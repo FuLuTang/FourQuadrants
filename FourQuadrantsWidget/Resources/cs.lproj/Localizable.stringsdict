@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>widget_due_in_days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>za %ld den</string>
+			<key>few</key>
+			<string>za %ld dny</string>
+			<key>many</key>
+			<string>za %ld dní</string>
+			<key>other</key>
+			<string>za %ld dní</string>
+		</dict>
+	</dict>
+	<key>widget_due_days_late</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>one</key>
+			<string>%ld den po term.</string>
+			<key>few</key>
+			<string>%ld dny po term.</string>
+			<key>many</key>
+			<string>%ld dní po term.</string>
+			<key>other</key>
+			<string>%ld dní po term.</string>
+		</dict>
+	</dict>
+	<key>widget_todo_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@items@</string>
+		<key>items</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d úkol</string>
+			<key>few</key>
+			<string>%d úkoly</string>
+			<key>many</key>
+			<string>%d úkolů</string>
+			<key>other</key>
+			<string>%d úkolů</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

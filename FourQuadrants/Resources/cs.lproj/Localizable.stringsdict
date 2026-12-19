@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>urgent_threshold_days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Práh naléhavosti: %d den</string>
+			<key>few</key>
+			<string>Práh naléhavosti: %d dny</string>
+			<key>many</key>
+			<string>Práh naléhavosti: %d dní</string>
+			<key>other</key>
+			<string>Práh naléhavosti: %d dní</string>
+		</dict>
+	</dict>
+	<key>preview_threshold_days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d den před termínem</string>
+			<key>few</key>
+			<string>%d dny před termínem</string>
+			<key>many</key>
+			<string>%d dní před termínem</string>
+			<key>other</key>
+			<string>%d dní před termínem</string>
+		</dict>
+	</dict>
+	<key>preview_task_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@tasks@</string>
+		<key>tasks</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d úkol</string>
+			<key>few</key>
+			<string>%d úkoly</string>
+			<key>many</key>
+			<string>%d úkolů</string>
+			<key>other</key>
+			<string>%d úkolů</string>
+		</dict>
+	</dict>
+	<key>提前 %lld 天</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld den předem</string>
+			<key>few</key>
+			<string>%lld dny předem</string>
+			<key>many</key>
+			<string>%lld dní předem</string>
+			<key>other</key>
+			<string>%lld dní předem</string>
+		</dict>
+	</dict>
+	<key>%lld 分钟</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@minutes@</string>
+		<key>minutes</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld minuta</string>
+			<key>few</key>
+			<string>%lld minuty</string>
+			<key>many</key>
+			<string>%lld minut</string>
+			<key>other</key>
+			<string>%lld minut</string>
+		</dict>
+	</dict>
+	<key>%lld 小时</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@hours@</string>
+		<key>hours</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld hodina</string>
+			<key>few</key>
+			<string>%lld hodiny</string>
+			<key>many</key>
+			<string>%lld hodin</string>
+			<key>other</key>
+			<string>%lld hodin</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>urgent_threshold_days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>حد الاستعجال: %d يوم</string>
+			<key>one</key>
+			<string>حد الاستعجال: يوم واحد</string>
+			<key>two</key>
+			<string>حد الاستعجال: يومان</string>
+			<key>few</key>
+			<string>حد الاستعجال: %d أيام</string>
+			<key>many</key>
+			<string>حد الاستعجال: %d يومًا</string>
+			<key>other</key>
+			<string>حد الاستعجال: %d يوم</string>
+		</dict>
+	</dict>
+	<key>preview_threshold_days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>قبل الموعد بـ %d يوم</string>
+			<key>one</key>
+			<string>قبل الموعد بيوم واحد</string>
+			<key>two</key>
+			<string>قبل الموعد بيومين</string>
+			<key>few</key>
+			<string>قبل الموعد بـ %d أيام</string>
+			<key>many</key>
+			<string>قبل الموعد بـ %d يومًا</string>
+			<key>other</key>
+			<string>قبل الموعد بـ %d يوم</string>
+		</dict>
+	</dict>
+	<key>preview_task_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@tasks@</string>
+		<key>tasks</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>لا توجد مهام</string>
+			<key>one</key>
+			<string>مهمة واحدة</string>
+			<key>two</key>
+			<string>مهمتان</string>
+			<key>few</key>
+			<string>%d مهام</string>
+			<key>many</key>
+			<string>%d مهمةً</string>
+			<key>other</key>
+			<string>%d مهمة</string>
+		</dict>
+	</dict>
+	<key>提前 %lld 天</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>قبل %lld يوم</string>
+			<key>one</key>
+			<string>قبل يوم واحد</string>
+			<key>two</key>
+			<string>قبل يومين</string>
+			<key>few</key>
+			<string>قبل %lld أيام</string>
+			<key>many</key>
+			<string>قبل %lld يومًا</string>
+			<key>other</key>
+			<string>قبل %lld يوم</string>
+		</dict>
+	</dict>
+	<key>%lld 分钟</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@minutes@</string>
+		<key>minutes</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>%lld دقيقة</string>
+			<key>one</key>
+			<string>دقيقة واحدة</string>
+			<key>two</key>
+			<string>دقيقتان</string>
+			<key>few</key>
+			<string>%lld دقائق</string>
+			<key>many</key>
+			<string>%lld دقيقةً</string>
+			<key>other</key>
+			<string>%lld دقيقة</string>
+		</dict>
+	</dict>
+	<key>%lld 小时</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@hours@</string>
+		<key>hours</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>%lld ساعة</string>
+			<key>one</key>
+			<string>ساعة واحدة</string>
+			<key>two</key>
+			<string>ساعتان</string>
+			<key>few</key>
+			<string>%lld ساعات</string>
+			<key>many</key>
+			<string>%lld ساعةً</string>
+			<key>other</key>
+			<string>%lld ساعة</string>
+		</dict>
+	</dict>
+</dict>
+</plist>
