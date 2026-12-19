@@ -83,7 +83,7 @@ private struct LockScreenWidgetView: View {
         if let schedule = entry.snapshot.currentSchedule(at: entry.date) ?? entry.snapshot.upcomingSchedule(at: entry.date).first {
             Text("\(schedule.startAt, style: .time) \(schedule.title)")
         } else {
-            Text(String.localizedStringWithFormat(String(localized: "widget_todo_count"), entry.snapshot.openCount))
+            Text(String.localizedStringWithFormat(NSLocalizedString("widget_todo_count", comment: ""), entry.snapshot.openCount))
         }
     }
 

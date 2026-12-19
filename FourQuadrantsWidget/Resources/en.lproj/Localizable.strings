@@ -38,3 +38,36 @@
 "widget_todo_count" = "%d to do";
 "live_activity_ended" = "Ended";
 "live_activity_next" = "Next: %@";
+
+/* Shared code compiled into the widget extension (TaskCategory, TaskStore, PersistenceController, WidgetSnapshotService, CompleteWidgetTaskIntent) */
+"category_all" = "All";
+"category_important_urgent" = "Important & Urgent";
+"category_important_not_urgent" = "Important";
+"category_urgent_not_important" = "Urgent";
+"category_not_important_not_urgent" = "Neither";
+"category_completed" = "Completed";
+"widget_no_due_date" = "No due date";
+"legacy_import_failed" = "Previous tasks could not be imported. The original database is still on this device. Retry or contact support before deleting the app.";
+"保存失败，请重试。" = "Save failed. Please try again.";
+"无法访问应用共享数据。请检查 App Group 配置。" = "Unable to access shared app data. Check the App Group configuration.";
+"无法打开本地任务数据。" = "Unable to open local task data.";
+"无法重置本地任务数据。" = "Unable to reset local task data.";
+"Complete task" = "Complete Task";
+"Task ID" = "Task ID";
+"widget_complete_task_failed" = "Unable to complete the task. Please try again.";
+
+/* Widget gallery sample data (WidgetSnapshot.sample) */
+"widget_sample_task_project_review" = "Prepare project review";
+"widget_sample_task_proposal" = "Send the proposal";
+"widget_sample_task_book_room" = "Book a room";
+"widget_sample_task_next_quarter" = "Plan next quarter";
+"widget_sample_task_reading_list" = "Sort reading list";
+"widget_sample_due_today" = "Today";
+"widget_sample_due_yesterday" = "Yesterday";
+"widget_sample_due_tomorrow" = "Tomorrow";
+"widget_sample_due_in_three_days" = "In three days";
+"widget_sample_schedule_standup" = "Team standup";
+"widget_sample_schedule_lunch" = "Lunch with Lin";
+"widget_sample_schedule_weekly_report" = "Write weekly report";
+"widget_sample_schedule_design_review" = "Design review";
+"widget_sample_schedule_gym" = "Gym";

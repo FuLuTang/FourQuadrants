@@ -123,7 +123,7 @@ private struct QuadrantTasksView: View {
     let referenceDate: Date
 
     private var tint: Color { accented ? .primary : (quadrant?.color ?? .blue) }
-    private var title: String { quadrant?.title ?? "Quadrant" }
+    private var title: String { quadrant?.title ?? String(localized: "widget_parameter_quadrant") }
     private var count: String { "\(quadrant?.count ?? 0)" }
 
     var body: some View {

@@ -36,6 +36,6 @@ struct CompleteWidgetTaskIntent: AppIntent {
     private enum CompletionError: LocalizedError {
         case saveFailed
 
-        var errorDescription: String? { "Unable to complete the task. Please try again." }
+        var errorDescription: String? { String(localized: "widget_complete_task_failed") }
     }
 }

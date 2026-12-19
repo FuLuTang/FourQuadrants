@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>widget_due_in_days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>خلال %ld يوم</string>
+			<key>one</key>
+			<string>خلال يوم</string>
+			<key>two</key>
+			<string>خلال يومين</string>
+			<key>few</key>
+			<string>خلال %ld أيام</string>
+			<key>many</key>
+			<string>خلال %ld يومًا</string>
+			<key>other</key>
+			<string>خلال %ld يوم</string>
+		</dict>
+	</dict>
+	<key>widget_due_days_late</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>ld</string>
+			<key>zero</key>
+			<string>متأخر %ld يوم</string>
+			<key>one</key>
+			<string>متأخر يومًا</string>
+			<key>two</key>
+			<string>متأخر يومين</string>
+			<key>few</key>
+			<string>متأخر %ld أيام</string>
+			<key>many</key>
+			<string>متأخر %ld يومًا</string>
+			<key>other</key>
+			<string>متأخر %ld يوم</string>
+		</dict>
+	</dict>
+	<key>widget_todo_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@items@</string>
+		<key>items</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>لا مهام</string>
+			<key>one</key>
+			<string>مهمة واحدة</string>
+			<key>two</key>
+			<string>مهمتان</string>
+			<key>few</key>
+			<string>%d مهام</string>
+			<key>many</key>
+			<string>%d مهمةً</string>
+			<key>other</key>
+			<string>%d مهمة</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

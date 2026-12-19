@@ -417,7 +417,7 @@ final class SyncService: ObservableObject {
         guard signInAttemptID == attemptID else { throw CancellationError() }
         let profile = MicrosoftTodoSyncProfile(
             accountIdentifier: accountIdentifier,
-            displayName: result.account.username ?? "Microsoft account",
+            displayName: result.account.username ?? String(localized: "sync_default_account_name"),
             defaultListIdentifier: defaultList.id
         )
         context.insert(profile)
