@@ -38,3 +38,36 @@
 "widget_todo_count" = "%d 个待办";
 "live_activity_ended" = "已结束";
 "live_activity_next" = "接下来：%@";
+
+/* Shared code compiled into the widget extension (TaskCategory, TaskStore, PersistenceController, WidgetSnapshotService, CompleteWidgetTaskIntent) */
+"category_all" = "所有";
+"category_important_urgent" = "重要&紧急";
+"category_important_not_urgent" = "重要";
+"category_urgent_not_important" = "紧急";
+"category_not_important_not_urgent" = "不重要不紧急";
+"category_completed" = "已完成";
+"widget_no_due_date" = "无截止日期";
+"legacy_import_failed" = "旧版任务导入失败，原数据库仍保留在设备上。请重试或联系开发者，暂时不要删除应用。";
+"保存失败，请重试。" = "保存失败，请重试。";
+"无法访问应用共享数据。请检查 App Group 配置。" = "无法访问应用共享数据。请检查 App Group 配置。";
+"无法打开本地任务数据。" = "无法打开本地任务数据。";
+"无法重置本地任务数据。" = "无法重置本地任务数据。";
+"Complete task" = "完成任务";
+"Task ID" = "任务 ID";
+"widget_complete_task_failed" = "无法完成任务，请重试。";
+
+/* Widget gallery sample data (WidgetSnapshot.sample) */
+"widget_sample_task_project_review" = "准备项目评审";
+"widget_sample_task_proposal" = "发送提案";
+"widget_sample_task_book_room" = "预订会议室";
+"widget_sample_task_next_quarter" = "规划下个季度";
+"widget_sample_task_reading_list" = "整理阅读清单";
+"widget_sample_due_today" = "今天";
+"widget_sample_due_yesterday" = "昨天";
+"widget_sample_due_tomorrow" = "明天";
+"widget_sample_due_in_three_days" = "三天后";
+"widget_sample_schedule_standup" = "团队站会";
+"widget_sample_schedule_lunch" = "和小林吃午饭";
+"widget_sample_schedule_weekly_report" = "写周报";
+"widget_sample_schedule_design_review" = "设计评审";
+"widget_sample_schedule_gym" = "健身";

@@ -72,7 +72,7 @@ private struct MacTaskInspectorEditor: View {
 
                 if session.draft.hasAutomaticUrgency {
                     Section("自动紧急") {
-                        LabeledContent("触发阈值", value: "提前 \(session.draft.urgentThresholdDays) 天")
+                        LabeledContent("触发阈值", value: String(localized: "提前 \(session.draft.urgentThresholdDays) 天"))
                         Text("可在详细编辑中调整当前阈值和原始阈值。")
                             .font(.caption)
                             .foregroundStyle(.secondary)

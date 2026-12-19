@@ -11,13 +11,13 @@ enum PersistenceError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .appGroupUnavailable:
-            "无法访问应用共享数据。请检查 App Group 配置。"
+            String(localized: "无法访问应用共享数据。请检查 App Group 配置。")
         case .storeCreationFailed:
-            "无法打开本地任务数据。"
+            String(localized: "无法打开本地任务数据。")
         case .legacyImportFailed:
             String(localized: "legacy_import_failed")
         case .resetFailed:
-            "无法重置本地任务数据。"
+            String(localized: "无法重置本地任务数据。")
         }
     }
 }

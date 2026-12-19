@@ -27,7 +27,7 @@ struct MacSyncSettingsView: View {
             Section("Microsoft To Do") {
                 MacSyncStateView(state: status)
                 if syncService.isAuthenticated {
-                    LabeledContent("最近同步", value: syncService.lastSyncTime?.formatted(date: .abbreviated, time: .shortened) ?? "尚未同步")
+                    LabeledContent("最近同步", value: syncService.lastSyncTime?.formatted(date: .abbreviated, time: .shortened) ?? String(localized: "尚未同步"))
                     Toggle("自动同步", isOn: Binding(get: { syncService.isSyncEnabled }, set: { syncService.setSyncEnabled($0) }))
                         .disabled(previewDataMode)
                     HStack {

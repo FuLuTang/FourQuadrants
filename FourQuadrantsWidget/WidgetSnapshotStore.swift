@@ -93,33 +93,33 @@ struct WidgetSnapshot: Decodable {
         generatedAt: .now,
         openCount: 5,
         recommendedTasks: [
-            Task(id: "sample-1", title: "Prepare project review", dueLabel: "Today", quadrant: "important_urgent", colorHex: "#FF334D", isOverdue: false, hasDueDate: true, dueDate: .now),
-            Task(id: "sample-2", title: "Send the proposal", dueLabel: "Yesterday", quadrant: "important_urgent", colorHex: "#FF334D", isOverdue: true, hasDueDate: true, dueDate: Calendar.current.date(byAdding: .day, value: -1, to: .now)),
-            Task(id: "sample-4", title: "Book a room", dueLabel: "Tomorrow", quadrant: "urgent_not_important", colorHex: "#00E680", isOverdue: false, hasDueDate: true, dueDate: Calendar.current.date(byAdding: .day, value: 1, to: .now)),
-            Task(id: "sample-3", title: "Plan next quarter", dueLabel: "In three days", quadrant: "important_not_urgent", colorHex: "#3380FF", isOverdue: false, hasDueDate: true, dueDate: Calendar.current.date(byAdding: .day, value: 3, to: .now)),
-            Task(id: "sample-5", title: "Sort reading list", dueLabel: "No due date", quadrant: "not_important_not_urgent", colorHex: "#B3B3CC", isOverdue: false)
+            Task(id: "sample-1", title: String(localized: "widget_sample_task_project_review"), dueLabel: String(localized: "widget_sample_due_today"), quadrant: "important_urgent", colorHex: "#FF334D", isOverdue: false, hasDueDate: true, dueDate: .now),
+            Task(id: "sample-2", title: String(localized: "widget_sample_task_proposal"), dueLabel: String(localized: "widget_sample_due_yesterday"), quadrant: "important_urgent", colorHex: "#FF334D", isOverdue: true, hasDueDate: true, dueDate: Calendar.current.date(byAdding: .day, value: -1, to: .now)),
+            Task(id: "sample-4", title: String(localized: "widget_sample_task_book_room"), dueLabel: String(localized: "widget_sample_due_tomorrow"), quadrant: "urgent_not_important", colorHex: "#00E680", isOverdue: false, hasDueDate: true, dueDate: Calendar.current.date(byAdding: .day, value: 1, to: .now)),
+            Task(id: "sample-3", title: String(localized: "widget_sample_task_next_quarter"), dueLabel: String(localized: "widget_sample_due_in_three_days"), quadrant: "important_not_urgent", colorHex: "#3380FF", isOverdue: false, hasDueDate: true, dueDate: Calendar.current.date(byAdding: .day, value: 3, to: .now)),
+            Task(id: "sample-5", title: String(localized: "widget_sample_task_reading_list"), dueLabel: String(localized: "widget_no_due_date"), quadrant: "not_important_not_urgent", colorHex: "#B3B3CC", isOverdue: false)
         ],
         quadrants: [
-            Quadrant(key: "important_urgent", title: "Important & urgent", count: 2, colorHex: "#FF334D", tasks: [
-                Task(id: "sample-1", title: "Prepare project review", dueLabel: "Today", quadrant: "important_urgent", colorHex: "#FF334D", isOverdue: false, hasDueDate: true, dueDate: .now),
-                Task(id: "sample-2", title: "Send the proposal", dueLabel: "Tomorrow", quadrant: "important_urgent", colorHex: "#FF334D", isOverdue: false, hasDueDate: true, dueDate: Calendar.current.date(byAdding: .day, value: 1, to: .now))
+            Quadrant(key: "important_urgent", title: String(localized: "category_important_urgent"), count: 2, colorHex: "#FF334D", tasks: [
+                Task(id: "sample-1", title: String(localized: "widget_sample_task_project_review"), dueLabel: String(localized: "widget_sample_due_today"), quadrant: "important_urgent", colorHex: "#FF334D", isOverdue: false, hasDueDate: true, dueDate: .now),
+                Task(id: "sample-2", title: String(localized: "widget_sample_task_proposal"), dueLabel: String(localized: "widget_sample_due_tomorrow"), quadrant: "important_urgent", colorHex: "#FF334D", isOverdue: false, hasDueDate: true, dueDate: Calendar.current.date(byAdding: .day, value: 1, to: .now))
             ]),
-            Quadrant(key: "important_not_urgent", title: "Important", count: 1, colorHex: "#3380FF", tasks: [
-                Task(id: "sample-3", title: "Plan next quarter", dueLabel: "In three days", quadrant: "important_not_urgent", colorHex: "#3380FF", isOverdue: false, hasDueDate: true, dueDate: Calendar.current.date(byAdding: .day, value: 3, to: .now))
+            Quadrant(key: "important_not_urgent", title: String(localized: "category_important_not_urgent"), count: 1, colorHex: "#3380FF", tasks: [
+                Task(id: "sample-3", title: String(localized: "widget_sample_task_next_quarter"), dueLabel: String(localized: "widget_sample_due_in_three_days"), quadrant: "important_not_urgent", colorHex: "#3380FF", isOverdue: false, hasDueDate: true, dueDate: Calendar.current.date(byAdding: .day, value: 3, to: .now))
             ]),
-            Quadrant(key: "urgent_not_important", title: "Urgent", count: 1, colorHex: "#00E680", tasks: [
-                Task(id: "sample-4", title: "Book a room", dueLabel: "Tomorrow", quadrant: "urgent_not_important", colorHex: "#00E680", isOverdue: false, hasDueDate: true, dueDate: Calendar.current.date(byAdding: .day, value: 1, to: .now))
+            Quadrant(key: "urgent_not_important", title: String(localized: "category_urgent_not_important"), count: 1, colorHex: "#00E680", tasks: [
+                Task(id: "sample-4", title: String(localized: "widget_sample_task_book_room"), dueLabel: String(localized: "widget_sample_due_tomorrow"), quadrant: "urgent_not_important", colorHex: "#00E680", isOverdue: false, hasDueDate: true, dueDate: Calendar.current.date(byAdding: .day, value: 1, to: .now))
             ]),
-            Quadrant(key: "not_important_not_urgent", title: "Other", count: 1, colorHex: "#B3B3CC", tasks: [
-                Task(id: "sample-5", title: "Sort reading list", dueLabel: "No due date", quadrant: "not_important_not_urgent", colorHex: "#B3B3CC", isOverdue: false)
+            Quadrant(key: "not_important_not_urgent", title: String(localized: "category_not_important_not_urgent"), count: 1, colorHex: "#B3B3CC", tasks: [
+                Task(id: "sample-5", title: String(localized: "widget_sample_task_reading_list"), dueLabel: String(localized: "widget_no_due_date"), quadrant: "not_important_not_urgent", colorHex: "#B3B3CC", isOverdue: false)
             ])
         ],
         dailyTasks: [
-            ScheduleItem(id: "schedule-1", title: "Team standup", startAt: Date.now.addingTimeInterval(-600), endAt: Date.now.addingTimeInterval(1200), colorHex: "#5E81F4"),
-            ScheduleItem(id: "schedule-2", title: "Lunch with Lin", startAt: Date.now.addingTimeInterval(7200), endAt: Date.now.addingTimeInterval(10800), colorHex: "#00E680"),
-            ScheduleItem(id: "schedule-3", title: "Write weekly report", startAt: Date.now.addingTimeInterval(14400), endAt: Date.now.addingTimeInterval(18000), colorHex: "#FF334D"),
-            ScheduleItem(id: "schedule-4", title: "Design review", startAt: Date.now.addingTimeInterval(21600), endAt: Date.now.addingTimeInterval(25200), colorHex: "#3380FF"),
-            ScheduleItem(id: "schedule-5", title: "Gym", startAt: Date.now.addingTimeInterval(28800), endAt: Date.now.addingTimeInterval(31500), colorHex: "#B3B3CC")
+            ScheduleItem(id: "schedule-1", title: String(localized: "widget_sample_schedule_standup"), startAt: Date.now.addingTimeInterval(-600), endAt: Date.now.addingTimeInterval(1200), colorHex: "#5E81F4"),
+            ScheduleItem(id: "schedule-2", title: String(localized: "widget_sample_schedule_lunch"), startAt: Date.now.addingTimeInterval(7200), endAt: Date.now.addingTimeInterval(10800), colorHex: "#00E680"),
+            ScheduleItem(id: "schedule-3", title: String(localized: "widget_sample_schedule_weekly_report"), startAt: Date.now.addingTimeInterval(14400), endAt: Date.now.addingTimeInterval(18000), colorHex: "#FF334D"),
+            ScheduleItem(id: "schedule-4", title: String(localized: "widget_sample_schedule_design_review"), startAt: Date.now.addingTimeInterval(21600), endAt: Date.now.addingTimeInterval(25200), colorHex: "#3380FF"),
+            ScheduleItem(id: "schedule-5", title: String(localized: "widget_sample_schedule_gym"), startAt: Date.now.addingTimeInterval(28800), endAt: Date.now.addingTimeInterval(31500), colorHex: "#B3B3CC")
         ]
     )
 }

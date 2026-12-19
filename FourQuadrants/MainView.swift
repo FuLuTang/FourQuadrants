@@ -59,7 +59,7 @@ struct MainView: View {
         )) {
             Button("好", role: .cancel) { taskStore.dismissLastError() }
         } message: {
-            Text(taskStore.lastErrorMessage ?? "请重试。")
+            Text(taskStore.lastErrorMessage ?? String(localized: "请重试。"))
         }
     }
 }

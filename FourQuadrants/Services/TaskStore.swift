@@ -234,7 +234,7 @@ final class TaskStore {
             return true
         } catch {
             modelContext.rollback()
-            lastErrorMessage = "保存失败，请重试。"
+            lastErrorMessage = String(localized: "保存失败，请重试。")
             return false
         }
     }
@@ -252,7 +252,7 @@ final class TaskStore {
             return true
         } catch {
             modelContext.rollback()
-            lastErrorMessage = "保存失败，请重试。"
+            lastErrorMessage = String(localized: "保存失败，请重试。")
             return false
         }
     }

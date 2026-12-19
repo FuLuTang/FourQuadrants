@@ -122,11 +122,11 @@ private struct WidgetRelativeDueBadge: View {
         case 1:
             String(localized: "widget_due_in_one_day")
         case let days where days > 1:
-            String.localizedStringWithFormat(String(localized: "widget_due_in_days"), days)
+            String.localizedStringWithFormat(NSLocalizedString("widget_due_in_days", comment: ""), days)
         case -1:
             String(localized: "widget_due_one_day_late")
         default:
-            String.localizedStringWithFormat(String(localized: "widget_due_days_late"), -dayOffset)
+            String.localizedStringWithFormat(NSLocalizedString("widget_due_days_late", comment: ""), -dayOffset)
         }
     }
 

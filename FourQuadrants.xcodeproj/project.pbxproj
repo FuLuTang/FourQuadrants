@@ -640,12 +640,45 @@
 				};
 			};
 			buildConfigurationList = 2A9656A92F2978E900F5C0F7 /* Build configuration list for PBXProject "FourQuadrants" */;
-			developmentRegion = "zh-Hans";
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
 				"zh-Hans",
+				"zh-Hant",
+				ja,
+				fr,
+				de,
+				it,
+				es,
+				"es-419",
+				"pt-PT",
+				"pt-BR",
+				ko,
+				nl,
+				ar,
+				pl,
+				ru,
+				uk,
+				tr,
+				he,
+				th,
+				vi,
+				id,
+				ms,
+				hi,
+				sv,
+				da,
+				fi,
+				nb,
+				el,
+				cs,
+				ro,
+				hu,
+				hr,
+				sk,
+				ca,
 			);
 			mainGroup = 2A9656A52F2978E900F5C0F7;
 			minimizedProjectReferenceProxies = 1;

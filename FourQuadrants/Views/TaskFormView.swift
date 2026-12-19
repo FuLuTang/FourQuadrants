@@ -99,7 +99,7 @@ struct TaskFormView: View {
                         // **只有设置了目标日期才显示紧急阈值选项**
                         Toggle("set_urgent_threshold", isOn: $hasUrgentThreshold)
                         if hasUrgentThreshold {
-                            Stepper(String(format: String(localized: "urgent_threshold_days"), urgentThresholdDays), value: $urgentThresholdDays, in: 1...30)
+                            Stepper(String.localizedStringWithFormat(NSLocalizedString("urgent_threshold_days", comment: ""), urgentThresholdDays), value: $urgentThresholdDays, in: 1...30)
                         }
                     }
                 }
@@ -124,7 +124,7 @@ struct TaskFormView: View {
                 // 键盘工具栏 Done 按钮
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("Done") {
+                    Button("done") {
                         isTitleFocused = false
                     }
                 }

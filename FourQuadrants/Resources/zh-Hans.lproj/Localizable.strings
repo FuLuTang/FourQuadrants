@@ -121,10 +121,10 @@
 
 /* About View */
 "app_name_cn" = "项限";
-"app_name_en" = "Quadrant";
+"app_name_en" = "4Quadrants";
 "about_version %@ (%@)" = "版本 %@ (%@)";
-"slogan_part1" = "项目有重，";
-"slogan_part2" = "限时先行。";
+"slogan_part1" = "目有重，";
+"slogan_part2" = "时先行。";
 "about_features_title" = "功能亮点";
 "feature_quadrant_board" = "四象限看板";
 "feature_quadrant_desc" = "基于艾森豪威尔矩阵的任务管理";
@@ -183,7 +183,6 @@
 "confirm_delete_task_message" = "确定要删除此任务吗？此操作无法撤销。";
 "delete" = "删除";
 "edit" = "编辑";
-"new_task" = "新任务";
 "new_task" = "新任务";
 /* Missing Localizations */
 "category_all" = "所有";
@@ -602,3 +601,15 @@
 "ms_login_failure" = "Microsoft 登录失败（%ld）。请重新连接。";
 "ms_sync_failure" = "Microsoft To Do 同步失败（%ld）。";
 "ms_sync_retry_count" = "有 %ld 项更改尚未同步，系统会自动重试。";
+
+/* Strings shared with or surfaced by the app, widget and Mac targets */
+"保存失败，请重试。" = "保存失败，请重试。";
+"无法访问应用共享数据。请检查 App Group 配置。" = "无法访问应用共享数据。请检查 App Group 配置。";
+"无法打开本地任务数据。" = "无法打开本地任务数据。";
+"无法重置本地任务数据。" = "无法重置本地任务数据。";
+"重置会永久删除此设备上的所有任务，且无法恢复。" = "重置会永久删除此设备上的所有任务，且无法恢复。";
+"插入待办项" = "插入待办项";
+"Complete task" = "完成任务";
+"Task ID" = "任务 ID";
+"widget_complete_task_failed" = "无法完成任务，请重试。";
+"sync_default_account_name" = "Microsoft 账户";

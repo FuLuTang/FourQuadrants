@@ -23,7 +23,7 @@ struct MicrosoftTodoSyncDiagnosticsView: View {
                 Section(String(localized: "sync_diagnostic_latest_report")) {
                     LabeledContent("开始", value: report.startedAt.formatted(date: .abbreviated, time: .shortened))
                     if let finishedAt = report.finishedAt { LabeledContent("完成", value: finishedAt.formatted(date: .abbreviated, time: .shortened)) }
-                    LabeledContent("结果", value: report.succeeded == true ? "成功" : "失败")
+                    LabeledContent("结果", value: report.succeeded == true ? String(localized: "成功") : String(localized: "失败"))
                     LabeledContent("Delta 条目", value: "\(report.pulledEntries)")
                     LabeledContent("导入 / 更新 / 删除", value: "\(report.imported) / \(report.updated) / \(report.deleted)")
                     LabeledContent("保留本地 Outbox", value: "\(report.pendingLocalPreserved)")

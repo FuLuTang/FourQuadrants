@@ -103,7 +103,7 @@ struct TaskPreviewView: View {
                     previewRow(
                         icon: "timer",
                         title: String(localized: "preview_threshold"),
-                        value: String(format: String(localized: "preview_threshold_days"), threshold),
+                        value: String.localizedStringWithFormat(NSLocalizedString("preview_threshold_days", comment: ""), threshold),
                         color: .orange
                     )
                 }
@@ -188,7 +188,7 @@ struct QuadrantPreviewView: View {
                 Spacer()
                 
                 // 数量只统计未完成任务；最近完成、仍在保留期内的任务照常列出但不计入
-                Text(String(format: String(localized: "preview_task_count"), tasks.filter { !$0.isCompleted }.count))
+                Text(String.localizedStringWithFormat(NSLocalizedString("preview_task_count", comment: ""), tasks.filter { !$0.isCompleted }.count))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             }
